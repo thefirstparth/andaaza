@@ -164,6 +164,13 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   chart (1D / 1W / 1M / All from `/api/history`, scrub with mouse or finger), every contender in a table (week line,
   today, chance), the exchange and its "also" prices, more from the same subject. Manifold has no history here: the page
   says so and gives the day-ago price.
+- **The big chart is "Tape"'s** (Parth, 29 Nov 2026: "I like the big chart part of tape… copy it over cleanly"): no
+  legend; each line is named where it ends (value in its colour, a short name under it: a club or person by its last
+  word, anything else cut with "…"; as many labels as fit the height, highest first, laid out down then up so none
+  overlap or fall off). Above it a big number: whoever leads, in their line's colour, with today's change. Dragging
+  across the chart rewinds the big number and the table's chances to that moment ("As it stood at 24 Nov, 15:21 IST").
+  The biggest bets in the range sit on their contender's line as faint circles sized by money (the same bets as the
+  "Big bets" list). The percent scale sits inside on the left. Tape's numbered swing markers stay out (see below).
 - **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
   table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
   legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);

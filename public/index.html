@@ -171,7 +171,17 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .chart .g{stroke:var(--line);stroke-dasharray:2 4}
 .chart .yl,.chart .xl{fill:var(--muted);font:500 11px var(--sans);font-variant-numeric:tabular-nums}
 .chart .st{fill:var(--ink);font:600 11.5px var(--sans)}
-.chart .ln{stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.chart .ln{stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.chart .ev{font:700 15px var(--num);font-variant-numeric:tabular-nums}.chart .en{fill:var(--ink2);font:600 11.5px var(--sans)}
+.k1{fill:var(--c1)}.k2{fill:var(--c2)}.k3{fill:var(--c3)}.k4{fill:var(--c4)}
+.chart .bub{opacity:.26;stroke:none}.chart .ar{opacity:.1;stroke:none}
+/* The big number: whoever leads, in their line's colour; it follows the pointer back in time. */
+.dt-hero{display:flex;align-items:flex-end;gap:6px 14px;flex-wrap:wrap}
+.dt-hero .big{font:750 clamp(48px,8vw,84px)/.9 var(--num);letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.dt-hero .who{font-size:18px;font-weight:650;padding-bottom:5px}
+.dt-hero .dch{font:700 14px var(--num);padding-bottom:7px}
+.dt-hero .at{width:100%;font-size:13px;color:var(--muted)}
+.t1{color:var(--c1)}.t2{color:var(--c2)}.t3{color:var(--c3)}.t4{color:var(--c4)}
 .chart .sv{stroke:var(--muted);stroke-width:1}
 .chart .sp{stroke:var(--card);stroke-width:2}
 .c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}.c4{stroke:var(--c4);fill:var(--c4)}
@@ -594,8 +604,15 @@ addEventListener("keydown", e => {
   if (e.key === "Escape") { if (!$("#dp").hidden) back(); else if (!$("#so").hidden) $("#so").hidden = true; }
 });
 
-// ---- the full chart: up to four contenders over one time scale. A pointer or finger across it shows that moment
-// for every line (the legend above follows it); vertical swipes still scroll the page.
+// ---- the full chart (Parth, 29 Nov 2026, from the "Tape" study: "I like the big chart part"): up to four contenders
+// over one time scale, each line named where it ends (no legend to match colours against), the biggest bets drawn as
+// circles on their contender's line, sized by money. A pointer or finger across it rewinds the page to that moment;
+// vertical swipes still scroll the page.
+// A short name for a line's end: the last real word of a long name ("Real Madrid CF" is "Madrid").
+// A short name for a line's end: a club or person by its last real word ("Real Madrid CF" is "Madrid", "Kimi Antonelli"
+// is "Antonelli"); anything else ("25 bps increase") cut to fit, never to a misleading last word.
+const shortName = (n, max = 13) => { n = String(n); if (n.length <= max) return n; const w = n.split(" ").filter(x => !/^(FC|CF|AFC|SC|CD|de|del|la)$/i.test(x));
+  if (w.length > 1 && w.every(x => /^[A-ZÀ-Ý]/.test(x)) && w.at(-1).length <= max) return w.at(-1); return n.slice(0, max - 1).trimEnd() + "…"; };
 const HC = new Map();
 const RANGES = ["1H", "6H", "1D", "1W", "1M", "ALL"];
 const hist = (keys, r, fresh) => { const u = `/api/history?r=${r}&h=${encodeURIComponent(keys.join(","))}${fresh ? `&m=${Math.floor(Date.now() / 6e4)}` : ""}`; if (!HC.has(u)) HC.set(u, fetch(u).then(x => x.json()).then(j => j.data || {}).catch(() => (HC.delete(u), null))); return HC.get(u); };
@@ -610,7 +627,7 @@ const factsOf = (c, live) => { if (!/^https:\/\/(polymarket\.com\/event|kalshi\.
 const betLine = b => `${money(b.cash)} ${b.for ? "on" : "against"} ${b.who === "Yes" ? "yes" : esc(b.who)}`;
 function chart(el, c, S, opt) {
   const draw = () => {
-    const W = Math.max(260, el.clientWidth - 14), H = Math.round(Math.min(340, Math.max(200, W * 0.42))), padL = 4, padR = 44, padT = 14, padB = 26;
+    const W = Math.max(260, el.clientWidth - 14), H = Math.round(Math.min(380, Math.max(220, W * 0.46))), padL = 4, padR = Math.round(Math.min(150, Math.max(92, W * 0.2))), padT = 18, padB = 26;
     if (!S.length) { el.innerHTML = `<div class="nochart">${esc(opt.empty)}</div>`; return; }
     const t0 = Math.min(...S.map(x => x.s[0][0])), t1 = Math.max(...S.map(x => x.s.at(-1)[0])), all = S.flatMap(x => x.s.map(p => p[1]));
     let lo = Math.max(0, Math.floor((Math.min(...all) - 4) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 4) / 10) * 10); if (hi - lo < 20) { hi = Math.min(100, lo + 20); lo = Math.max(0, hi - 20); }
@@ -619,16 +636,23 @@ function chart(el, c, S, opt) {
     const span = t1 - t0, fmt = span <= 2 * 864e5 ? ist : span <= 400 * 864e5 ? t => day(t) : t => new Date(t).toLocaleDateString("en-GB", { ...TZ, month: "short", year: "2-digit" });
     const xt = [0, 1, 2, 3].map(i => t0 + (span * (i + 0.5)) / 4);
     el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Price history: ${esc(tidy(c.t))}">
-${ticks.map(v => `<line class="g" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yl" x="${W - padR + 8}" y="${Y(v) + 4}">${v}%</text>`).join("")}
+${ticks.map(v => `<line class="g" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yl" x="${padL}" y="${Y(v) - 4}">${v}%</text>`).join("")}
 ${xt.map(t => `<text class="xl" x="${X(t)}" y="${H - 6}" text-anchor="middle">${fmt(t)}</text>`).join("")}
-${S.map(x => `<path class="ln c${x.i + 1}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${x.i + 1}" r="3.5" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
+${(opt.bubbles || []).map(b => `<circle class="bub k${b.i + 1}" cx="${X(b.t).toFixed(1)}" cy="${Y(b.p).toFixed(1)}" r="${b.r.toFixed(1)}"><title>${esc(b.title)}</title></circle>`).join("")}
+${S.length === 1 ? `<path class="ar k${S[0].i + 1}" d="${S[0].s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}L${X(S[0].s.at(-1)[0]).toFixed(1)} ${H - padB}L${X(S[0].s[0][0]).toFixed(1)} ${H - padB}Z"/>` : ""}
+${S.map(x => `<path class="ln c${x.i + 1}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${x.i + 1}" r="4" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
+${(() => { const room = Math.max(1, Math.floor((H - padT - padB) / 32)), e = S.map(x => ({ x, y: Y(x.s.at(-1)[1]) })).sort((a, b) => b.x.s.at(-1)[1] - a.x.s.at(-1)[1]).slice(0, room).sort((a, b) => a.y - b.y); // Each label as near its line's end as it can be: pushed down past the one above, then up from the chart's foot.
+  const gap = 30; for (let i = 1; i < e.length; i++) e[i].y = Math.max(e[i].y, e[i - 1].y + gap);
+  for (let i = e.length - 1; i >= 0; i--) e[i].y = Math.min(e[i].y, i === e.length - 1 ? H - 20 : e[i + 1].y - gap);
+  if (e.length && e[0].y < padT + 4) e.forEach((z, i) => (z.y = padT + 4 + i * gap));
+  return e.map(z => `<text class="ev k${z.x.i + 1}" x="${W - padR + 10}" y="${z.y + 1}">${pc(z.x.s.at(-1)[1])}</text><text class="en" x="${W - padR + 10}" y="${z.y + 15}">${esc(opt.name ? opt.name(z.x) : "")}</text>`).join(""); })()}
 ${(opt.marks || []).map(m => `<g class="mk"><circle r="9" cx="${X(m.t)}" cy="${Y(m.p)}"/><text x="${X(m.t)}" y="${Y(m.p) + 3.5}">${m.n}</text></g>`).join("")}
 <g class="scrub" visibility="hidden"><line class="sv" y1="${padT}" y2="${H - padB}"/>${S.map(x => `<circle class="sp c${x.i + 1}" r="4.5"/>`).join("")}<text class="st" y="${padT - 3}"></text></g>
 <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
     const svg = el.querySelector("svg"), g = svg.querySelector(".scrub"), line = g.querySelector(".sv"), dots = g.querySelectorAll(".sp"), lab = g.querySelector(".st");
     const at = (s, t) => { let best = s[0]; for (const p of s) { if (p[0] <= t) best = p; else break; } return best; };
     const move = ev => {
-      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; if (x < padL - 4 || x > W - padR + 6) return;
+      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; if (x < padL - 4 || x > W - padR + 4) return;
       const t = t0 + ((Math.max(padL, Math.min(x, W - padR)) - padL) / (W - padL - padR)) * span, vals = S.map(z => ({ i: z.i, p: at(z.s, t)[1] }));
       g.setAttribute("visibility", "visible"); line.setAttribute("x1", X(t)); line.setAttribute("x2", X(t));
       vals.forEach((v, j) => { dots[j].setAttribute("cx", X(t)); dots[j].setAttribute("cy", Y(v.p)); });
@@ -662,7 +686,7 @@ function openMarket(id) {
 <header class="dt-head">${tile(c)}<h1>${c.m || c.f ? `<span class="star" aria-label="Must-have or followed">★</span> ` : ""}${esc(tidy(c.t))}</h1></header>
 <div class="dt-meta"><span id="dmv">${moved(c)}</span>${added(c)}</div>
 <div id="dsc"></div>
-<div class="dt-legend${binary(c) ? " one" : ""}" id="dlg">${binary(c) ? `<span><b data-l="0">${pc(c.o[0].prob)}</b> chance</span>` : names.map((o, i) => `<span><i class="sw c${i + 1}"></i>${esc(o.name)} <b data-l="${i}">${pc(o.prob)}</b></span>`).join("")}</div>
+<div class="dt-hero" id="dhero"></div>
 <div class="dt-chart" id="dch"><div class="nochart">Loading the history…</div></div>
 <div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${RANGES.map(r => `<button data-r="${r}" aria-pressed="${r === r0}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
 ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>Today</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
@@ -674,22 +698,28 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   dp.hidden = false; document.body.style.overflow = "hidden"; dp.scrollTop = 0; document.title = `${tidy(c.t)} · Andaaza`;
   $("#dtb").onclick = back;
   $("#dsm")?.addEventListener("click", e => { dp.querySelectorAll(".dt-more").forEach(x => x.classList.remove("dt-more")); e.target.remove(); });
-  const keys = names.map(o => o.h).filter(Boolean), lg = i => dp.querySelector(`[data-l="${i}"]`);
+  const keys = names.map(o => o.h).filter(Boolean);
+  // The big number: whoever leads at the moment shown (now, or wherever the pointer is), in their line's colour.
+  const hero = (vals, t) => { const el = $("#dhero"); if (!el) return; const lead = [...vals].sort((a, b) => b.p - a.p)[0], o = names[lead.i], was = t ? null : dayAgo(o), d = was != null ? lead.p - was : null;
+    el.innerHTML = `<span class="big ${binary(c) ? "" : `t${lead.i + 1}`}">${pc(lead.p)}</span><span class="who">${binary(c) ? "chance of yes" : named(o.name)}</span>${d != null && Math.round(d) !== 0 ? `<span class="dch ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)} today</span>` : ""}<span class="at">${t ? `As it stood at ${when(t)} IST` : `Now${asOf ? ` (${asOf.replace(/^ · /, "")})` : ""}`}</span>`; };
   // The prices shown: the reading's, until the chart brings a later trade; then the legend and the table follow the
   // chart's last point, so the numbers and the lines always agree.
   const now = names.map(o => ({ p: o.prob, t: 0 }));
   let asOf = "";
+
   // A market's own day-ago level (c.p) belongs to the contender that led at the reading.
   const dayAgo = o => o.p ?? (o.name === BY[id].o[0].name ? BY[id].p : null);
   const setNow = () => {
-    names.forEach((o, i) => { const e = lg(i); if (e) e.textContent = pc(now[i].p); const tp = dp.querySelector(`[data-tp="${i}"]`); if (tp) tp.textContent = pc(now[i].p);
+    hero(names.map((o, i) => ({ i, p: now[i].p })), null);
+    names.forEach((o, i) => { const tp = dp.querySelector(`[data-tp="${i}"]`); if (tp) tp.textContent = pc(now[i].p);
       const tc = dp.querySelector(`[data-tc="${i}"]`), was = dayAgo(o); if (tc && now[i].t) tc.innerHTML = chg(was != null ? now[i].p - was : null); });
     // The move line under the title follows the same latest prices, led by whoever leads now.
     if (now.some(x => x.t)) { const o2 = c.o.map((o, i) => (now[i]?.t ? { ...o, prob: now[i].p } : o)), lead = [...o2].sort((a, b) => b.prob - a.prob)[0];
       const cur = { ...c, mv: null, p: dayAgo(lead), o: [lead, ...o2.filter(o => o !== lead)] }, e = $("#dmv"); if (e) e.innerHTML = moved(cur); }
   };
+  // Dragging across the chart rewinds the page: the big number and the table show that moment.
   const scrub = (v, t) => { if (!v) { setNow(); $("#dwh").textContent = facts() + asOf; return; }
-    v.forEach(x => { const e = lg(x.i); if (e) e.textContent = pc(x.p); }); $("#dwh").textContent = `${when(t)} IST`; };
+    hero(v, t); v.forEach(x => { const tp = dp.querySelector(`[data-tp="${x.i}"]`); if (tp) tp.textContent = pc(x.p); }); $("#dwh").textContent = `${when(t)} IST`; };
   let range = r0, timer = 0;
   const show = async r => {
     range = r; if (openId !== id) return; ro?.disconnect(); ro = null;
@@ -700,7 +730,12 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
     const gen = Date.parse(D.generated_at); let late = 0;
     for (const x of S) { const last = x.s.at(-1); if (last[0] > gen) { now[x.i] = { p: last[1], t: last[0] }; late = Math.max(late, last[0]); } }
     asOf = late ? ` · prices to ${ist(late)} IST` : ""; setNow(); $("#dwh").textContent = facts() + asOf;
-    ro = chart(el, c, S, { empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
+    // The biggest bets of the range, as circles on their contender's line (a bet against someone sits on their line too).
+    const span0 = S.length ? Math.min(...S.map(x => x.s[0][0])) : 0, at = (s, t) => { let b = s[0]; for (const q of s) { if (q[0] <= t) b = q; else break; } return b; };
+    const bubbles = (f?.bets || []).filter(b => b.at * 1000 >= span0).sort((a, b) => b.cash - a.cash).slice(0, 12).map(b => {
+      const x = binary(c) ? S[0] : S.find(z => names[z.i].name === b.who); if (!x) return null;
+      return { i: x.i, t: b.at * 1000, p: at(x.s, b.at * 1000)[1], r: Math.max(3.5, Math.min(el.clientWidth / 45, Math.sqrt(b.cash) / 8)), title: `${money(b.cash)} ${b.for ? "on" : "against"} ${b.who} at ${pc(b.chance)}, ${when(b.at * 1000)} IST` }; }).filter(Boolean);
+    ro = chart(el, c, S, { bubbles, name: x => (binary(c) ? "Yes" : shortName(names[x.i].name, el.clientWidth < 600 ? 11 : 15)), empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
     whyOf(f, [], S.length ? [Math.min(...S.map(x => x.s[0][0])), Math.max(...S.map(x => x.s.at(-1)[0]))] : null);
   };
   // The score and the biggest bets: facts only, never a guess at why.
@@ -715,10 +750,10 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
     el.innerHTML = `<h2>Big bets</h2>
 ${sw.length ? `<div><h3>Biggest swings in this range</h3><ol>${sw.map(m => { const b = during(m); return `<li><span class="n">${m.n}</span><span>${esc(binary(c) ? "Chance" : m.who)} ${pc(m.from[1])} → ${pc(m.to[1])}</span><span class="k ${m.d > 0 ? "up" : "dn"}">${m.d > 0 ? "▲" : "▼"} ${pts(m.d)}</span><small>${esc(range === "1H" || range === "6H" || range === "1D" ? `${ist(m.from[0])}–${ist(m.to[0])} IST` : `${when(m.from[0])} – ${when(m.to[0])} IST`)}${b ? ` · meanwhile ${betLine(b)} at ${pc(b.chance)}` : ""}</small></li>`; }).join("")}</ol></div>` : ""}
 ${bets.length ? `<div><h3>The largest single bets in this range</h3><ul>${bets.map(b => `<li><span></span><span>${betLine(b)}</span><span class="k">at ${pc(b.chance)}</span><small>${esc(range === "1H" || range === "6H" ? ist(b.at * 1000) : when(b.at * 1000))} IST</small></li>`).join("")}</ul></div>` : f ? `<p class="none">No single bet of $500 or more in this range.</p>` : ""}
-<p class="foot">From ${esc(c.s)}'s public record of trades. They show where big money went and when, not why.</p>`;
+<p class="foot">From ${esc(c.s)}'s public record of trades; the shaded circles on the chart are these bets, sized by money. They show where big money went and when, not why.</p>`;
   };
   dp.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { dp.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); show(b.dataset.r); });
-  show(r0);
+  setNow(); show(r0);
   // During a match the page keeps itself current: the chart, the score and the bets every minute while it is open.
   if (inPlay) { const tick = () => { if (openId !== id || $("#dp").hidden) return; if (!document.hidden) show(range); timer = setTimeout(tick, 6e4); }; timer = setTimeout(tick, 6e4); }
   fillSparks();
