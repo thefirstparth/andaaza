@@ -154,6 +154,12 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   chart (1D / 1W / 1M / All from `/api/history`, scrub with mouse or finger), every contender in a table (week line,
   today, chance), the exchange and its "also" prices, more from the same subject. Manifold has no history here: the page
   says so and gives the day-ago price.
+- **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
+  table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
+  legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);
+  little lines on rows are ink, never green/red (green/red is only for "today" numbers); a little line never stretches
+  a move to fill its box (at least 20 points tall, like the chart); a market opens on 1W, the same week as its row's
+  line. Matches carry their day-ago price on the outcome, so "today" reads `c.p ?? c.o[0].p`.
 - **Week lines** come from one or two `/api/history?r=SPARK` requests per reading, identical for every visitor so the
   edge cache answers them; until then (or if an exchange is down) a faint dashed line.
 - Kept from before: the reading's 15-minute rhythm, "updating now", the last-good-reading note only after real failure,

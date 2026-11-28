@@ -140,7 +140,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .spark{display:block;justify-self:end;overflow:visible}
 .spark .sl{stroke:var(--ink2);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .spark .sd{fill:var(--ink2)}
-.spark.up .sl{stroke:var(--up)}.spark.up .sd{fill:var(--up)}.spark.dn .sl{stroke:var(--down)}.spark.dn .sd{fill:var(--down)}
+/* Little lines stay in ink: on a market page each contender has its own colour, and green/red is kept for the
+   "today" numbers, so no colour ever means two things. */
 .spark.none line{stroke:var(--muted);stroke-dasharray:2 3;opacity:.4}
 
 /* ---- phone tab bar and search ---- */
@@ -198,7 +199,7 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dt-rng button{padding:5px 10px;border-radius:7px;font:600 12.5px var(--sans);color:var(--muted)}
 .dt-rng button[aria-pressed=true]{background:var(--sunk);color:var(--ink)}
 .dt-tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.dt-th,.dt-or{display:grid;grid-template-columns:minmax(0,1fr) 64px 48px 60px;gap:10px;align-items:center;padding:0 14px}
+.dt-th,.dt-or{display:grid;grid-template-columns:minmax(0,1fr) 56px 64px;gap:10px;align-items:center;padding:0 14px}
 .dt-th{height:36px;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
 .dt-th span:not(:first-child){text-align:right}
 .dt-or{min-height:50px;border-bottom:1px solid var(--line2)}
@@ -393,8 +394,8 @@ const binary = c => !c.L && (c.o.length === 1 || c.o[0].name === "Yes");
 const lead = c => c.o[0];
 // The move a market reports: a day's, unless the server found a bigger one over a week or thirty days (c.mv).
 const WIN = { week: ["w", "this week"], month: ["M", "in 30 days"] };
-const shift = c => (c.mv && WIN[c.mv.k] && c[WIN[c.mv.k][0]] != null ? { d: c.mv.d, was: c[WIN[c.mv.k][0]], w: WIN[c.mv.k][1] } : { d: c.p != null ? c.o[0].prob - c.p : null, was: c.p, w: "in a day" });
-const today = c => (c.p != null ? c.o[0].prob - c.p : null);
+const shift = c => (c.mv && WIN[c.mv.k] && c[WIN[c.mv.k][0]] != null ? { d: c.mv.d, was: c[WIN[c.mv.k][0]], w: WIN[c.mv.k][1] } : { d: today(c), was: c.p ?? c.o[0].p, w: "in a day" });
+const today = c => { const was = c.p ?? c.o[0].p; return was != null ? c.o[0].prob - was : null; };
 // A change of leader in a day (Kane to Yamal), only when both day-ago prices are known, the new leader is a point
 // ahead, the contenders are names (not ranges or dates), and chances add to 105% or less (not pick-several questions).
 const newLead = c => { if (c.L || binary(c) || c.o.length < 2 || c.o[0].p == null || c.o.some(o => /\d/.test(o.name)) || c.o.reduce((a, o) => a + o.prob, 0) > 105) return null;
@@ -448,7 +449,7 @@ const SP = new Map(); let spFor = "";
 const sparkKey = c => c.o[0]?.h || "";
 function sparkSVG(pts, w, h) {
   if (!pts || pts.length < 3) return `<svg class="spark none" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="1" x2="${w - 1}" y1="${h / 2}" y2="${h / 2}"/></svg>`;
-  const t0 = pts[0][0], t1 = pts.at(-1)[0], ps = pts.map(p => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo < 4) { const c = (hi + lo) / 2; lo = c - 2; hi = c + 2; }
+  const t0 = pts[0][0], t1 = pts.at(-1)[0], ps = pts.map(p => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo < 20) { const c = (hi + lo) / 2; lo = Math.max(0, Math.min(80, c - 10)); hi = lo + 20; }
   const X = t => ((t - t0) / (t1 - t0 || 1)) * (w - 4) + 2, Y = p => h - 2 - ((p - lo) / (hi - lo)) * (h - 4);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
   const dir = ps.at(-1) - ps[0] >= 1 ? "up" : ps.at(-1) - ps[0] <= -1 ? "dn" : "";
@@ -588,7 +589,7 @@ let navd = false, ro = null, openId = null;
 function openMarket(id) {
   const c = BY[id]; if (!c) return false; openId = id;
   const dp = $("#dp"), names = (binary(c) ? c.o.slice(0, 1) : c.o.slice(0, 4)), more = c.o.length > 8, area = areaOf(c.area);
-  const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${i < 4 ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span>${o.h ? spark(c, 64, 20, o) : "<span></span>"}${chg(o.p != null ? o.prob - o.p : null)}<b class="dt-op">${pc(o.prob)}</b></div>`;
+  const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${i < 4 ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span>${chg(o.p != null ? o.prob - o.p : null)}<b class="dt-op">${pc(o.prob)}</b></div>`;
   const facts = () => [`${money(c.v)} today`, c.V ? `${money(c.V)} traded in all` : "", ends(c)].filter(Boolean).join(" · ");
   const rel = M.filter(x => x !== c && x.k === c.k && !x.match).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 6);
   dp.innerHTML = `<div class="dt">
@@ -598,8 +599,8 @@ function openMarket(id) {
 <div class="dt-meta">${moved(c)}${nlTag(c)}${added(c)}</div>
 <div class="dt-legend${binary(c) ? " one" : ""}" id="dlg">${binary(c) ? `<span><b data-l="0">${pc(c.o[0].prob)}</b> chance</span>` : names.map((o, i) => `<span><i class="sw c${i + 1}"></i>${esc(o.name)} <b data-l="${i}">${pc(o.prob)}</b></span>`).join("")}</div>
 <div class="dt-chart" id="dch"><div class="nochart">Loading the history…</div></div>
-<div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${["1D", "1W", "1M", "ALL"].map(r => `<button data-r="${r}" aria-pressed="${r === "1M"}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
-${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>Week</span><span>Today</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
+<div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${["1D", "1W", "1M", "ALL"].map(r => `<button data-r="${r}" aria-pressed="${r === "1W"}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
+${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>Today</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
 <p class="dt-src">Prices from <b>${esc(c.s)}</b>${c.s === "Manifold" ? " (play money)" : ""}${c.a?.length ? `; also ${c.a.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)} ${pc(x.prob)}</a>`).join(", ")}` : ""}. The exchange's own page has the full rules. <a href="${esc(c.u)}" target="_blank" rel="noopener">Open on ${esc(c.s)} ↗</a></p>
 </div>
 <aside class="dt-side"><h3>More in ${esc(topicLabel(c.k) || area?.label || "this subject")}</h3>${rel.map(x => `<a class="dt-rel" href="#m-${x.id}">${tile(x)}<span>${esc(tidy(x.t))}</span><b>${pc(x.o[0].prob)}</b></a>`).join("") || `<p class="fl">Nothing else here today.</p>`}</aside>
@@ -607,7 +608,6 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   dp.hidden = false; document.body.style.overflow = "hidden"; dp.scrollTop = 0; document.title = `${tidy(c.t)} · Andaaza`;
   $("#dtb").onclick = back;
   $("#dsm")?.addEventListener("click", e => { dp.querySelectorAll(".dt-more").forEach(x => x.classList.remove("dt-more")); e.target.remove(); });
-  loadSparks(c.o.slice(0, 12).map(o => o.h));
   const keys = names.map(o => o.h).filter(Boolean), lg = i => dp.querySelector(`[data-l="${i}"]`);
   const scrub = (v, t) => { if (!v) { names.forEach((o, i) => { const e = lg(i); if (e) e.textContent = pc(o.prob); }); $("#dwh").textContent = facts(); return; }
     v.forEach(x => { const e = lg(x.i); if (e) e.textContent = pc(x.p); }); $("#dwh").textContent = `${when(t)} IST`; };
@@ -619,7 +619,7 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
     ro = chart(el, c, S, { empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
   };
   dp.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { dp.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); show(b.dataset.r); });
-  show("1M");
+  show("1W");
   fillSparks();
   return true;
 }
