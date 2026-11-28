@@ -79,7 +79,12 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   has three or more; synonyms like increase→hike/raise; plurals), and, when the leader is a name, names the leader or
   one more word; tickets, betting tips, previews, live blogs and scores pages are dropped; the same story on several
   sites is kept once. Checked on Fed, best AI model, Real Madrid v Alavés, Qatar GP, Jensen Huang, Netflix and
-  Avengers questions: all kept headlines on topic. Edge-cached 30 min; Google down → no headlines, nothing else.
+  Avengers questions: all kept headlines on topic. Tightened the same night (Parth: Largest Company showed Apple TV
+  shows; "why are we always showing 5?"): **three at most**; a question's deadline ("December", "2026") never counts
+  as a topic word; a match's headline must name both sides; betting sites' templates (FanDuel…), live blogs, stat and
+  price pages go; some ideas are asked and matched in reporters' words ("largest company" is market cap / most
+  valuable; "best" also leaderboard/tops; "invade" is an invasion, not any attack). A question with no names and no
+  words of its own shows no headlines: none beats wrong ones. Edge-cached 30 min; Google down → no headlines, nothing else.
 - `lib/fx.js` (29 Nov 2026): **money in rupees.** The dollar's rate in rupees is read with each reading (ECB daily
   rate via Frankfurter, at most every 6 h; else open.er-api.com; else the last rate kept; else config `money.usd_inr`)
   and saved in it as `fx` (no extra writes). The page shows rupees by default; a ₹/$ button at the top right switches
@@ -97,6 +102,10 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
 ## Selection logic (config/consensus.json)
 - Floors: a market needs $2,000 traded in 24 h ($500 for F1 and NBA; $300 for must-haves). Settled markets
   (>98.5% / <1.5%), side bets (pole, podium, fastest lap, handicaps, O/U), price ladders go.
+- **World shows up to 10** (Parth, 29 Nov 2026: so the war and ceasefire markets fit): topic `max` 10, a low
+  `extra_min_share` (the 2028 US election's lifetime money dwarfs the rest), and `rank_rest_by_score`: after the two
+  pinned must-haves, wars and elections rank by money together (otherwise every small Iran question beat France).
+  "Trump out as president" is excluded (US domestic politics).
 - **Exclusions:** US domestic politics (incl. Trump approval/RCP; Polymarket markets tagged Politics/Trump without a
   World/Geopolitics/foreign-election tag, `exclude.us_politics`, added 28 Sep 2026 after an ActBlue market got through;
   Kalshi files foreign politics under Politics too, so Kalshi relies on words like "actblue"). **US markets that move
@@ -190,6 +199,18 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   chart (1D / 1W / 1M / All from `/api/history`, scrub with mouse or finger), every contender in a table (week line,
   today, chance), the exchange and its "also" prices, more from the same subject. Manifold has no history here: the page
   says so and gives the day-ago price.
+- **The big chart, refined from Kalshi's** (Parth, 29 Nov 2026, from Kalshi's IPL chart): **only the two likeliest
+  contenders are drawn** (four lines were clutter; the table lists everyone, colour dots only on the two drawn); a
+  team in a team sport is named by the exchange's code where Kalshi gives one ("RCB", "PBKS", "OKC"; never people's
+  codes, which are cryptic); dragging fades everything right of the pointer and writes each line's code and chance
+  beside its dot ("RCB 25%"); the moment is said to the hour within a week ("20 Nov, 6 am IST"), to the minute in 1H/6H.
+- **One change figure** (Parth: "why the redundancy of 7 points today, twice?… X points in the last 24 hours, or 48"):
+  beside the big number, the leader's change **over the range the chart shows** ("▲ 7 pts in 24 h", "▼ 3 pts in 7
+  days", "since 26 Nov" when the market is younger than the range). The line under the title appears only when the
+  leader changed ("▲ X overtook Y (was 19%)"). The table's column is "24 h".
+- **When it closes, under the title** (Parth: "this is important information… when the decision will be taken"):
+  "Closes Wed 9 Dec, US time · in 11 days". Kalshi's close is a real time (shown in IST); Polymarket's end is a nominal
+  end of a US day, so it shows the US date only, never a made-up "10:29 IST".
 - **The big chart is "Tape"'s** (Parth, 29 Nov 2026: "I like the big chart part of tape… copy it over cleanly"): no
   legend; each line is named where it ends (value in its colour, a short name under it: a club or person by its last
   word, anything else cut with "…"; as many labels as fit the height, highest first, laid out down then up so none
@@ -228,8 +249,8 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   Netflix movie" were one question) and lower `extra_min_score` so more charts fit. **No exchange runs an India chart**
   (checked Polymarket and Kalshi); Netflix's own public Top 10 by country would be a different kind of source.
 - **Match rows** say when and whose: "Today 06:30 · Thunder", with the chance once, on the right (Parth: "why the
-  repetition of percentage?"). **Long lists run in two columns from 1280 px** (the board and every single-list page;
-  Parth: "a lot of unnecessary white space").
+  repetition of percentage?"). **Lists are one column, always.** Two columns from 1280 px were tried and removed the same night
+  (Parth, 29 Nov 2026: "I am not able to even read the details… Do not do this"): they cut every detail line short.
 - **GPU rental prices are excluded** (Parth: "I don't care about the rental price of B300 or B200"): `exclude.words`
   "rental price", "gpu rental".
 - **Subject icons are Reicon** (MIT, github.com/dqev/reicon; Parth linked it 29 Nov 2026): outline weight, copied into
