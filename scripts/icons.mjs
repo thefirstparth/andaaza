@@ -10,7 +10,7 @@ import { optimize } from "svgo";
 const ICON_LIST = {
   // Subjects (Parth, 29 Nov 2026: Reicon): the tile of a market with no logo of its own.
   "a:sport": "reicon:Football", "a:tech": "reicon:Cpu", "a:money": "reicon:ChartTrend",
-  "a:world": "reicon:Globe2", "a:screen": "reicon:Clapperboard", "a:misc": "reicon:Sparkles",
+  "a:world": "reicon:Globe2", "a:screen": "reicon:Clapperboard", "a:misc": "reicon:Shapes",
   "a:moves": "reicon:TrendUp", "a:globe": "reicon:Globe",
   "t:f1": "reicon:Flag", "t:football": "reicon:Football", "t:cricket": "material-symbols:sports-cricket-rounded",
   "t:tennis": "reicon:Tennis", "t:nba": "reicon:Basketball", "t:ai": "reicon:Cpu",
@@ -21,13 +21,29 @@ const ICON_LIST = {
   // Film studios (Parth, 29 Nov 2026): the tile of a box-office market, from config/consensus.json "studios". Disney is
   // already in the logo library; Marvel, Universal, Lionsgate and A24 are in no free icon set.
   "st:warnerbros": "simple-icons:warnerbros", "st:sony": "simple-icons:sony",
+  // From thesvg (MIT package; these marks CC0; github.com/glincker/thesvg): ":mono" draws it in one colour (currentColor).
+  // (Paramount's mark there is its 90th-anniversary badge and DreamWorks' is unreadable at tile size: left out.)
+  "st:marvel": "thesvg:marvel-studios",
 };
 
 async function build(WANT) {
   const byPrefix = {};
-  for (const [k, v] of Object.entries(WANT)) { const [p, n] = v.split(":"); (byPrefix[p] ||= new Map()).set(n, [...(byPrefix[p].get(n) || []), k]); }
+  for (const [k, v] of Object.entries(WANT)) { const [p, n, mode] = v.split(":");
+    if (p === "thesvg") { (byPrefix.thesvg ||= new Map()).set(`${n}:${mode || ""}`, [...(byPrefix.thesvg.get(`${n}:${mode || ""}`) || []), k]); continue; } (byPrefix[p] ||= new Map()).set(n, [...(byPrefix[p].get(n) || []), k]); }
   const out = {};
   for (const [p, names] of Object.entries(byPrefix)) {
+    // thesvg: each mark's SVG from node_modules (read, never fetched); ":mono" strips its colours for one-colour use.
+    if (p === "thesvg") {
+      for (const [nm, keys] of names) {
+        const [n, mode] = nm.split(":"), m = await import(`@thesvg/icons/${n}`), raw = m.default.svg;
+        let svg = optimize(raw, { multipass: true, floatPrecision: 1, plugins: ["preset-default", "removeDimensions", ...(mode === "mono" ? [{ name: "removeAttrs", params: { attrs: ["fill", "style", "stroke"] } }] : [])] }).data;
+        const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1] || "0 0 24 24";
+        let body = svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
+        if (mode === "mono") body = `<g fill="currentColor">${body}</g>`;
+        for (const k of keys) out[k] = [vb, body];
+      }
+      continue;
+    }
     // Reicon: each icon file carries its weights as SVG markup (O outline, F filled), 24×24.
     if (p === "reicon") {
       for (const [n, keys] of names) {
