@@ -211,6 +211,27 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dt-more{display:none}
 .dt-showmore{width:100%;padding:12px;font-weight:600;color:var(--acc);border-top:1px solid var(--line2)}
 .dt-src{font-size:13px;color:var(--ink2);line-height:1.6}
+/* A match's score, from the exchange's own live data */
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:650;font-size:14.5px;line-height:1.25}
+.score .st{grid-column:1/-1;justify-self:center}
+.score .hm{text-align:right}
+.score .st{font:700 10.5px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:0 7px;border-radius:999px;background:var(--sunk);color:var(--ink2)}
+.score .st.on{background:#d92d20;color:#fff}
+.score b{font:700 20px var(--num);letter-spacing:-.02em;white-space:nowrap}
+/* What moved it: the chart's biggest swings and the biggest bets, as facts */
+.why{display:grid;gap:14px}
+.why h2{margin:0;font:700 16px var(--sans)}
+.why h3{margin:0 0 6px;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.why ol,.why ul{margin:0;padding:0;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.why li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line2);font-size:13.5px}
+.why li:last-child{border-bottom:0}
+.why li .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--card);font:700 11px var(--num)}
+.why li .k{font:700 13.5px var(--num);white-space:nowrap}
+.why li small{grid-column:2/-1;color:var(--muted);font-size:12.5px}
+.why .none{margin:0;color:var(--muted);font-size:13px}
+.why .foot{margin:0;color:var(--muted);font-size:12px}
+.chart .mk circle{fill:var(--ink);stroke:var(--card);stroke-width:2}
+.chart .mk text{fill:var(--card);font:700 10px var(--num);text-anchor:middle}
 .dt-src a{color:var(--acc);font-weight:600}
 .dt-side{display:grid;gap:2px;align-content:start;margin-top:22px}
 .dt-side h3{margin:0 0 8px;font:700 15px var(--sans)}
@@ -424,7 +445,7 @@ function index(d) {
   AREA = {}; TOPIC = {};
   for (const t of d.topics) { AREA[t.id] = t.area; TOPIC[t.id] = t; }
   const by = new Map(), add = (c, k, extra) => { if (!c?.u || !c.o?.length) return null; let m = by.get(c.u);
-    if (!m) { m = { ...c, k: c.k || k || "misc" }; m.area = AREA[m.k] || "misc"; m.id = hid(c.u); by.set(c.u, m); }
+    if (!m) { m = { ...c, k: c.k || k || "misc" }; m.s ||= /polymarket\.com/.test(c.u) ? "Polymarket" : /kalshi\.com/.test(c.u) ? "Kalshi" : /manifold/.test(c.u) ? "Manifold" : "the exchange"; m.area = AREA[m.k] || "misc"; m.id = hid(c.u); by.set(c.u, m); }
     if (extra) Object.assign(m, extra); return m; };
   for (const t of d.topics) { t.items.forEach(c => add(c, t.id)); (t.next || []).forEach(c => add(c, t.id, { match: true })); }
   (d.misc || []).forEach(c => add(c, "misc"));
@@ -548,7 +569,27 @@ addEventListener("keydown", e => {
 // ---- the full chart: up to four contenders over one time scale. A pointer or finger across it shows that moment
 // for every line (the legend above follows it); vertical swipes still scroll the page.
 const HC = new Map();
-const hist = (keys, r) => { const u = `/api/history?r=${r}&h=${encodeURIComponent(keys.join(","))}`; if (!HC.has(u)) HC.set(u, fetch(u).then(x => x.json()).then(j => j.data || {}).catch(() => (HC.delete(u), null))); return HC.get(u); };
+const RANGES = ["1H", "6H", "1D", "1W", "1M", "ALL"];
+const hist = (keys, r, fresh) => { const u = `/api/history?r=${r}&h=${encodeURIComponent(keys.join(","))}${fresh ? `&m=${Math.floor(Date.now() / 6e4)}` : ""}`; if (!HC.has(u)) HC.set(u, fetch(u).then(x => x.json()).then(j => j.data || {}).catch(() => (HC.delete(u), null))); return HC.get(u); };
+// The chart's line for one contender: the exchange's history right up to its latest trade (fresher than the reading
+// during a match); the reading's price is added at its time only when the history stops before it.
+const lineOf = (pts, c, o) => { if (!pts?.length) return null; const gen = Date.parse(D.generated_at), s = pts.map(p => [p[0] * 1000, p[1]]);
+  return s.at(-1)[0] < gen ? [...s, [gen, o.prob]] : s; };
+// The biggest swings on the chart: for each line, the change over a short window (a twenty-fourth of the range: 2.5
+// minutes in 1H, an hour in 1D, seven hours in 1W), the three largest that don't overlap, of 3 points or more.
+function swings(S, names) {
+  if (!S.length) return [];
+  const t0 = Math.min(...S.map(x => x.s[0][0])), t1 = Math.max(...S.map(x => x.s.at(-1)[0])), w = (t1 - t0) / 24, all = [];
+  for (const x of S) { let j = 0; for (let i = 1; i < x.s.length; i++) { while (x.s[j + 1] && x.s[j + 1][0] <= x.s[i][0] - w) j++; const a = x.s[j], b = x.s[i], d = b[1] - a[1];
+    if (Math.abs(d) >= 3) all.push({ i: x.i, who: names[x.i]?.name, from: a, to: b, d }); } }
+  const out = []; for (const m of all.sort((a, b) => Math.abs(b.d) - Math.abs(a.d))) { if (out.length >= 3) break; if (out.some(o => Math.abs(o.to[0] - m.to[0]) < w * 2)) continue; out.push(m); }
+  return out.sort((a, b) => a.to[0] - b.to[0]).map((m, k) => ({ ...m, n: k + 1 }));
+}
+const FACTS = new Map();
+const factsOf = (c, live) => { if (!/^https:\/\/(polymarket\.com\/event|kalshi\.com\/markets)\//.test(c.u)) return Promise.resolve(null);
+  const u = `/api/market?u=${encodeURIComponent(c.u)}${live ? `&m=${Math.floor(Date.now() / 6e4)}` : ""}`;
+  if (!FACTS.has(u)) FACTS.set(u, fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => (FACTS.delete(u), null))); return FACTS.get(u); };
+const betLine = b => `${money(b.cash)} ${b.for ? "on" : "against"} ${b.who === "Yes" ? "yes" : esc(b.who)}`;
 function chart(el, c, S, opt) {
   const draw = () => {
     const W = Math.max(260, el.clientWidth - 14), H = Math.round(Math.min(340, Math.max(200, W * 0.42))), padL = 4, padR = 44, padT = 14, padB = 26;
@@ -563,6 +604,7 @@ function chart(el, c, S, opt) {
 ${ticks.map(v => `<line class="g" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yl" x="${W - padR + 8}" y="${Y(v) + 4}">${v}%</text>`).join("")}
 ${xt.map(t => `<text class="xl" x="${X(t)}" y="${H - 6}" text-anchor="middle">${fmt(t)}</text>`).join("")}
 ${S.map(x => `<path class="ln c${x.i + 1}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${x.i + 1}" r="3.5" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
+${(opt.marks || []).map(m => `<g class="mk"><circle r="9" cx="${X(m.t)}" cy="${Y(m.p)}"/><text x="${X(m.t)}" y="${Y(m.p) + 3.5}">${m.n}</text></g>`).join("")}
 <g class="scrub" visibility="hidden"><line class="sv" y1="${padT}" y2="${H - padB}"/>${S.map(x => `<circle class="sp c${x.i + 1}" r="4.5"/>`).join("")}<text class="st" y="${padT - 3}"></text></g>
 <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
     const svg = el.querySelector("svg"), g = svg.querySelector(".scrub"), line = g.querySelector(".sv"), dots = g.querySelectorAll(".sp"), lab = g.querySelector(".st");
@@ -587,20 +629,26 @@ ${S.map(x => `<path class="ln c${x.i + 1}" d="${x.s.map((p, j) => `${j ? "L" : "
 // its ranges, every contender in a table, where the prices come from, and more from the same subject.
 let navd = false, ro = null, openId = null;
 function openMarket(id) {
-  const c = BY[id]; if (!c) return false; openId = id;
+  let c = BY[id]; if (!c) return false; openId = id;
+  const sides = c.match ? String(tidy(c.t)).split(/ v | vs\.? /) : [], rank = o => (/^draw/i.test(o.name) ? 1 : sides[0] && o.name === sides[0] ? 0 : 2);
+  if (c.match && sides.length === 2) c = { ...c, o: [...c.o].sort((a, b) => rank(a) - rank(b)) };
   const dp = $("#dp"), names = (binary(c) ? c.o.slice(0, 1) : c.o.slice(0, 4)), more = c.o.length > 8, area = areaOf(c.area);
-  const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${i < 4 ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span>${chg(o.p != null ? o.prob - o.p : null)}<b class="dt-op">${pc(o.prob)}</b></div>`;
+  const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${i < 4 ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span><span data-tc="${i}">${chg(o.p != null ? o.prob - o.p : null)}</span><b class="dt-op" data-tp="${i}">${pc(o.prob)}</b></div>`;
+  // A match in play (or about to start) opens on six hours, minute by minute; anything else on the week its row shows.
+  const kick = Date.parse(c.st || ""), inPlay = kick && Date.now() > kick - 3 * 36e5 && Date.now() < kick + 4 * 36e5, r0 = inPlay ? "6H" : "1W";
   const facts = () => [`${money(c.v)} today`, c.V ? `${money(c.V)} traded in all` : "", ends(c)].filter(Boolean).join(" · ");
   const rel = M.filter(x => x !== c && x.k === c.k && !x.match).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 6);
   dp.innerHTML = `<div class="dt">
 <nav class="dt-crumb"><button class="dt-back" id="dtb" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${area ? `<a href="#${area.id}" data-cat="${area.id}">${esc(area.label)}</a>` : ""}${TOPIC[c.k] && area?.id !== "misc" ? `<span>›</span><a href="#${area.id}/${c.k}" data-topic="${c.k}" data-area="${area.id}">${esc(topicLabel(c.k))}</a>` : ""}</nav>
 <div class="dt-main">
 <header class="dt-head">${tile(c)}<h1>${c.m || c.f ? `<span class="star" aria-label="Must-have or followed">★</span> ` : ""}${esc(tidy(c.t))}</h1></header>
-<div class="dt-meta">${moved(c)}${nlTag(c)}${added(c)}</div>
+<div class="dt-meta"><span id="dmv">${moved(c)}${nlTag(c)}</span>${added(c)}</div>
+<div id="dsc"></div>
 <div class="dt-legend${binary(c) ? " one" : ""}" id="dlg">${binary(c) ? `<span><b data-l="0">${pc(c.o[0].prob)}</b> chance</span>` : names.map((o, i) => `<span><i class="sw c${i + 1}"></i>${esc(o.name)} <b data-l="${i}">${pc(o.prob)}</b></span>`).join("")}</div>
 <div class="dt-chart" id="dch"><div class="nochart">Loading the history…</div></div>
-<div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${["1D", "1W", "1M", "ALL"].map(r => `<button data-r="${r}" aria-pressed="${r === "1W"}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
+<div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${RANGES.map(r => `<button data-r="${r}" aria-pressed="${r === r0}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
 ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>Today</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
+<section class="why" id="dwy" hidden></section>
 <p class="dt-src">Prices from <b>${esc(c.s)}</b>${c.s === "Manifold" ? " (play money)" : ""}${c.a?.length ? `; also ${c.a.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)} ${pc(x.prob)}</a>`).join(", ")}` : ""}. The exchange's own page has the full rules. <a href="${esc(c.u)}" target="_blank" rel="noopener">Open on ${esc(c.s)} ↗</a></p>
 </div>
 <aside class="dt-side"><h3>More in ${esc(topicLabel(c.k) || area?.label || "this subject")}</h3>${rel.map(x => `<a class="dt-rel" href="#m-${x.id}">${tile(x)}<span>${esc(tidy(x.t))}</span><b>${pc(x.o[0].prob)}</b></a>`).join("") || `<p class="fl">Nothing else here today.</p>`}</aside>
@@ -609,17 +657,53 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   $("#dtb").onclick = back;
   $("#dsm")?.addEventListener("click", e => { dp.querySelectorAll(".dt-more").forEach(x => x.classList.remove("dt-more")); e.target.remove(); });
   const keys = names.map(o => o.h).filter(Boolean), lg = i => dp.querySelector(`[data-l="${i}"]`);
-  const scrub = (v, t) => { if (!v) { names.forEach((o, i) => { const e = lg(i); if (e) e.textContent = pc(o.prob); }); $("#dwh").textContent = facts(); return; }
+  // The prices shown: the reading's, until the chart brings a later trade; then the legend and the table follow the
+  // chart's last point, so the numbers and the lines always agree.
+  const now = names.map(o => ({ p: o.prob, t: 0 }));
+  let asOf = "";
+  // A market's own day-ago level (c.p) belongs to the contender that led at the reading.
+  const dayAgo = o => o.p ?? (o.name === BY[id].o[0].name ? BY[id].p : null);
+  const setNow = () => {
+    names.forEach((o, i) => { const e = lg(i); if (e) e.textContent = pc(now[i].p); const tp = dp.querySelector(`[data-tp="${i}"]`); if (tp) tp.textContent = pc(now[i].p);
+      const tc = dp.querySelector(`[data-tc="${i}"]`), was = dayAgo(o); if (tc && now[i].t) tc.innerHTML = chg(was != null ? now[i].p - was : null); });
+    // The move line under the title follows the same latest prices, led by whoever leads now.
+    if (now.some(x => x.t)) { const o2 = c.o.map((o, i) => (now[i]?.t ? { ...o, prob: now[i].p } : o)), lead = [...o2].sort((a, b) => b.prob - a.prob)[0];
+      const cur = { ...c, mv: null, p: dayAgo(lead), o: [lead, ...o2.filter(o => o !== lead)] }, e = $("#dmv"); if (e) e.innerHTML = moved(cur) + nlTag(cur); }
+  };
+  const scrub = (v, t) => { if (!v) { setNow(); $("#dwh").textContent = facts() + asOf; return; }
     v.forEach(x => { const e = lg(x.i); if (e) e.textContent = pc(x.p); }); $("#dwh").textContent = `${when(t)} IST`; };
+  let range = r0, timer = 0;
   const show = async r => {
-    if (openId !== id) return; ro?.disconnect(); ro = null;
-    const el = $("#dch"); if (!keys.length) { ro = chart(el, c, [], { empty: c.s === "Manifold" ? `Manifold's history isn't read here.${c.p != null ? ` A day ago it stood at ${pc(c.p)}.` : ""}` : "No price history for this market.", onScrub: scrub }); return; }
-    const data = await hist(keys, r); if (openId !== id || $("#dp").hidden) return;
-    const S = data ? names.map((o, i) => ({ i, s: withNow(data[o.h], c, o) || [] })).filter(x => x.s.length > 1) : [];
-    ro = chart(el, c, S, { empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
+    range = r; if (openId !== id) return; ro?.disconnect(); ro = null;
+    const el = $("#dch"); if (!keys.length) { ro = chart(el, c, [], { empty: c.s === "Manifold" ? `Manifold's history isn't read here.${c.p != null ? ` A day ago it stood at ${pc(c.p)}.` : ""}` : "No price history for this market.", onScrub: scrub }); whyOf(null, []); return; }
+    const [data, f] = await Promise.all([hist(keys, r, inPlay || r === "1H" || r === "6H"), factsOf(c, inPlay)]); if (openId !== id || $("#dp").hidden || range !== r) return;
+    const S = data ? names.map((o, i) => ({ i, s: lineOf(data[o.h], c, o) || [] })).filter(x => x.s.length > 1) : [];
+    // Later than the reading: the legend and table take the chart's last prices.
+    const gen = Date.parse(D.generated_at); let late = 0;
+    for (const x of S) { const last = x.s.at(-1); if (last[0] > gen) { now[x.i] = { p: last[1], t: last[0] }; late = Math.max(late, last[0]); } }
+    asOf = late ? ` · prices to ${ist(late)} IST` : ""; setNow(); $("#dwh").textContent = facts() + asOf;
+    const sw = swings(S, names);
+    ro = chart(el, c, S, { marks: sw.map(m => ({ t: m.to[0], p: m.to[1], n: m.n })), empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
+    whyOf(f, sw, S.length ? [Math.min(...S.map(x => x.s[0][0])), Math.max(...S.map(x => x.s.at(-1)[0]))] : null);
+  };
+  // The score, and what moved it: facts only (the chart's swings, the exchange's biggest bets), never a guess at why.
+  const whyOf = (f, sw, span) => {
+    const L = f?.live, sc = $("#dsc"); if (!sc) return;
+    if (L && (L.score || L.minute)) { const [h, a] = String(L.score || "").split("-"), home = L.teams?.find(t => t.side === "home")?.name, away = L.teams?.find(t => t.side === "away")?.name;
+      const state = L.ended ? "Full time" : L.live ? `Live${L.minute ? ` · ${esc(L.minute)}′` : ""}${L.period === "HT" ? " · half time" : ""}` : L.start && Date.parse(L.start) > Date.now() ? `Kicks off ${ist(L.start)} IST` : "Score";
+      sc.innerHTML = `<div class="score"><span class="st${L.live && !L.ended ? " on" : ""}">${state}</span>${home && h != null && a != null ? `<span class="hm">${named(home)}</span><b>${esc(h)}–${esc(a)}</b><span>${named(away)}</span>` : `<b>${esc(L.score)}</b>`}</div>`; } else sc.innerHTML = "";
+    const bets = (f?.bets || []).filter(b => !span || (b.at * 1000 >= span[0] - 6e4 && b.at * 1000 <= span[1] + 6e4)).sort((a, b) => b.cash - a.cash).slice(0, 5);
+    const during = m => (f?.bets || []).filter(b => b.at * 1000 >= m.from[0] - 6e4 && b.at * 1000 <= m.to[0] + 6e4).sort((a, b) => b.cash - a.cash)[0];
+    const el = $("#dwy"); if (!el) return; el.hidden = !(sw.length || bets.length); if (el.hidden) return;
+    el.innerHTML = `<h2>What moved it</h2>
+${sw.length ? `<div><h3>Biggest swings in this range</h3><ol>${sw.map(m => { const b = during(m); return `<li><span class="n">${m.n}</span><span>${esc(binary(c) ? "Chance" : m.who)} ${pc(m.from[1])} → ${pc(m.to[1])}</span><span class="k ${m.d > 0 ? "up" : "dn"}">${m.d > 0 ? "▲" : "▼"} ${pts(m.d)}</span><small>${esc(range === "1H" || range === "6H" || range === "1D" ? `${ist(m.from[0])}–${ist(m.to[0])} IST` : `${when(m.from[0])} – ${when(m.to[0])} IST`)}${b ? ` · meanwhile ${betLine(b)} at ${pc(b.chance)}` : ""}</small></li>`; }).join("")}</ol></div>` : ""}
+${bets.length ? `<div><h3>Biggest bets in this range</h3><ul>${bets.map(b => `<li><span></span><span>${betLine(b)}</span><span class="k">at ${pc(b.chance)}</span><small>${esc(range === "1H" || range === "6H" ? ist(b.at * 1000) : when(b.at * 1000))} IST</small></li>`).join("")}</ul></div>` : f ? `<p class="none">No single bet of $500 or more in this range.</p>` : ""}
+<p class="foot">Facts from ${esc(c.s)}'s public record of trades${L ? " and its live score" : ""}. Andaaza shows what happened and when; it doesn't guess why.</p>`;
   };
   dp.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { dp.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); show(b.dataset.r); });
-  show("1W");
+  show(r0);
+  // During a match the page keeps itself current: the chart, the score and the bets every minute while it is open.
+  if (inPlay) { const tick = () => { if (openId !== id || $("#dp").hidden) return; if (!document.hidden) show(range); timer = setTimeout(tick, 6e4); }; timer = setTimeout(tick, 6e4); }
   fillSparks();
   return true;
 }

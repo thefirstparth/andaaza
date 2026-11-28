@@ -61,6 +61,11 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   `h` ("pm:<token>" or "ks:<series>:<ticker>"); `?h=<keys>&r=1D|1W|1M|ALL|SPARK` (≤6 keys, ≤90 for SPARK, the week's
   ~32-point line for rows). Edge-cached 10–60 min, so traffic doesn't multiply exchange reads. Kalshi hours without a
   trade use the bid/ask middle. An exchange down → empty lines (502, not cached); the page must cope.
+- `api/market.js` + `lib/market.js` (29 Nov 2026): "what moved it" for a market's page, from the exchanges' own public
+  data only: Polymarket's event (gamma: `score`, `period`, `elapsed`, `live`, `ended`, `teams` for matches) and the
+  biggest trades (data-api v2 `trades?condition=…&filter_type=CASH&filter_amount=500`); Kalshi's event markets and
+  `markets/trades` (≥$500). Read when a page opens, never stored; edge-cached 60 s while a match is live, else 10 min.
+  An exchange down → the section is left out.
 - `lib/blob.js`: Blob read/write. `config/consensus.json`: every editorial choice in words.
 - Fallbacks: a source down → carry on (red dot); all down → last good reading with a "last good reading from …" note
   once it is over 3 h old and a new one fails to come (unreachable, or six asks without one); API down → each browser shows the last reading it kept (localStorage), within 1.5 s.
@@ -160,6 +165,19 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   little lines on rows are ink, never green/red (green/red is only for "today" numbers); a little line never stretches
   a move to fill its box (at least 20 points tall, like the chart); a market opens on 1W, the same week as its row's
   line. Matches carry their day-ago price on the outcome, so "today" reads `c.p ?? c.o[0].p`.
+- **Short ranges and "What moved it"** (Parth, 29 Nov 2026: "a football match is 90 minutes… I can't see how the bets
+  change by the minute"; and "why it moved… without LLMs, from Polymarket or Kalshi… on the page that opens, not the
+  homepage"): ranges are 1H · 6H · 1D · 1W · 1M · All (1H/6H minute by minute). A match from 3 h before kick-off to 4 h
+  after opens on 6H, refreshes chart, score and bets every minute while open; everything else opens on 1W. The chart
+  draws to the latest trade (fresher than the reading); when it is later, the legend, table, move line and "today"
+  all take the chart's last prices so numbers and lines always agree ("prices to 03:11 IST" in the facts line). A match
+  keeps one order (home, draw, away) so each side keeps its colour. Under the chart: the live score card (Polymarket's
+  score and minute; "Full time"; "Kicks off …"), then **What moved it**: the chart's three biggest swings in the range
+  (change over a 24th of the range, ≥3 pts, numbered on the chart, with the biggest bet placed meanwhile) and the five
+  biggest bets in the range ("$11k on Deportivo Alavés at 57%", "against" for No/sells). Facts only, said so on the
+  page: "Andaaza shows what happened and when; it doesn't guess why." Researched first: the-daily-index (Rishabh Raj's
+  site) explains moves with Google News RSS headlines plus a Gemini sentence; both are ruled out here (no AI; Google
+  News RSS is for personal use). Polymarket comments exist but are mostly empty or noise; not used.
 - **Week lines** come from one or two `/api/history?r=SPARK` requests per reading, identical for every visitor so the
   edge cache answers them; until then (or if an exchange is down) a faint dashed line.
 - Kept from before: the reading's 15-minute rhythm, "updating now", the last-good-reading note only after real failure,
