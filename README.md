@@ -59,6 +59,8 @@ Hovering shows when the exchange listed the market. Change the hours in
 - A subject shows the wrong things: edit its `words`, `must` or `prefer` in `config/consensus.json`.
 - A source changed its API: its reader is one function in `lib/consensus.js` (`polymarket`, `kalshiScan` and
   `kalshiReprice`, `manifold`). To switch a source off, make its function return `[]`.
+- Wondering why a market isn't shown: open `/hidden` (unlisted). It lists the busiest markets the last reading
+  left out and the rule that dropped each.
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
 - Polymarket renamed a tag: update the topic's `pm_tags`; the busiest 400 are read regardless.
 - Check it locally: `npm install`, then `npm run dev` and open http://localhost:3000. Data only: `npm run check`.

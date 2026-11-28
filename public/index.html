@@ -216,7 +216,7 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dt-rel{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px}
 .dt-rel:hover{background:var(--card)}
 .dt-rel .tl{width:32px;height:32px;border-radius:8px}
-.dt-rel span{font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dt-rel>span:not(.tl){font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dt-rel b{font:700 14px var(--num);font-variant-numeric:tabular-nums}
 
 /* ---- footer ---- */

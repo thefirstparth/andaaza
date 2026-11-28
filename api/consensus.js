@@ -57,13 +57,21 @@ function rebuild(prev) {
 // next_at: when the next reading is due (the next quarter hour), never a moving target. A reading that is already due
 // is marked `updating` (a new one is being read now) and is not cached, so the new one reaches the next ask; a fresh
 // one is cached at the edge for up to a minute, never past its due time.
-const withNext = d => { const due = dueOf(d), late = Date.now() >= due;
-  return { ...d, next_at: new Date(due).toISOString(), ...(late ? { updating: true } : {}) }; };
+// What the rules left out (`hidden`) is saved with the reading but never sent to the page: only ?view=hidden gets it.
+const withNext = d => { const due = dueOf(d), late = Date.now() >= due, { hidden, ...rest } = d;
+  return { ...rest, next_at: new Date(due).toISOString(), ...(late ? { updating: true } : {}) }; };
 const send = (d, cache) => { const o = withNext(d), ttl = Math.max(1, Math.min(60, Math.floor((dueOf(d) - Date.now()) / 1000)));
   return Response.json(o, { headers: { "cache-control": cache || (o.updating ? "no-store" : `public, s-maxage=${ttl}`) } }); };
 
-export async function GET() {
+export async function GET(req) {
   try {
+    // GET /api/consensus?view=hidden: the markets the last reading left out and why, for the unlisted page /hidden.
+    // Read from what is already saved; it never starts a reading of its own.
+    if (req && new URL(req.url).searchParams.get("view") === "hidden") {
+      let d = mem; if (blobConfigured()) { const snap = await readBlob(PATH); if (snap?.generated_at) d = newer(d, snap); }
+      if (!d?.hidden) return Response.json({ error: "No reading with this list yet; it comes with the next reading." }, { status: 404, headers: { "cache-control": "no-store" } });
+      return Response.json({ generated_at: d.generated_at, sources: d.sources, hidden: d.hidden }, { headers: { "cache-control": "public, s-maxage=300" } });
+    }
     let best = mem;
     if (stale(best) && blobConfigured()) {
       const snap = await readBlob(PATH);

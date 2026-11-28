@@ -35,7 +35,7 @@
     {
       "id": "football",
       "label": "Football",
-      "not": "basketball|euroleague|eurocup|\\bacb\\b|liga endesa|\\bbasket\\b",
+      "not": "basketball|euroleague|eurocup|\\bacb\\b|liga endesa|\\bbasket\\b|\\belection",
       "$comment_not": "Not football, though the names match: Real Madrid, Barcelona, Bayern and others have basketball teams too (Parth, 13 Oct 2026: a EuroLeague game showed as Football on the board). Matched on the title, tags and address; a market caught here goes to no subject and so stays off.",
       "words": [
         "real madrid",
@@ -808,9 +808,9 @@
   "must_min_volume": 300,
   "$comment_rank": "Each subject: must-haves first (topics[].must, regex on title and outcomes; shown on as little as must_min_volume a day), then follows, then topics[].prefer, then the rest by score (0.6 x today's trade + 0.4 x lifetime trade / 30). 3 to 9 per subject: all must-haves and follows, at least per_topic_min, more only while score >= extra_min_score and extra_min_share of the subject's best.",
   "board": {
-    "$comment": "The tide board, seven slots in order: best AI model, Real Madrid, football, Formula 1, cricket, world, most traded. Labels name the market; the gauge shows its leader; the followed side's chance rides on a chip. Each slot falls back to its subject's top market.",
+    "$comment": "The top of the page (Trending): six slots in order (best AI model, Real Madrid, football, Formula 1, cricket, world), then the top_traded most traded markets not already there. Labels name the market; the gauge shows its leader; the followed side's chance rides on a chip. Each slot falls back to its subject's top market.",
     "ai": "which company has (the )?best ai model",
-    "club": "real madrid"
+    "club": "real madrid", "top_traded": 4
   },
   "follow_note": "Barcelona is followed as a rival (a hatewatch), not a team Parth supports.",
   "must_cap": 2,

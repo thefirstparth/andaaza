@@ -162,6 +162,15 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - Dropped: Day/Night/Retro, the water gauges and waves, the lehariya header, the dictionary line, the poster (`/poster`
   now opens the same page; ask Parth before rebuilding a poster), Instrument/Bricolage fonts.
 - Big monitors (2300 px and wider) draw everything 1.25× (CSS `zoom`; ignored by browsers without it).
+- **Trending** (Parth, Nov 2026: "slightly more weightage to most traded"): ten markets, six fixed slots (Best AI model,
+  Real Madrid, Football, Formula 1, Cricket, World) then the four most traded not already there (config
+  `board.top_traded`). He likes Most traded; keep it prominent.
+- **/hidden** (Parth, Nov 2026: put "Remove the noise" somewhere hidden so he can decide what to bring back): an
+  unlisted page (`public/hidden.html`, noindex, linked from nowhere) showing the busiest 40 of each kind the last
+  reading left out, with the rule in words: excluded by rule, below a subject's cut, too little money, settled or side
+  bets. The reading saves this as `hidden` (about 35 KB) with the same Blob write, so no extra writes;
+  `/api/consensus` strips it, and only `/api/consensus?view=hidden` returns it. `why()` in lib/consensus.js gives the
+  reason; `classify()` is unchanged in what it decides.
 
 ## Earlier design: water gauges (Sep to Nov 2026, replaced by the redesign; kept for the decisions behind it)
 - **Water is the theme.** Numbers are drawn twice and masked by the waterline: subject colour above, white below
