@@ -8,7 +8,7 @@ const PORT = Number(process.env.PORT || 3000);
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   try {
-    if (/^\/api\/(consensus|history|market)$/.test(url.pathname)) {
+    if (/^\/api\/(consensus|history|market|news)$/.test(url.pathname)) {
       const { GET } = await import(`..${url.pathname}.js`);
       const r = await GET(new Request(url));
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer())); return;

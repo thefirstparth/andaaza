@@ -62,6 +62,8 @@ Hovering shows when the exchange listed the market. Change the hours in
 - "What moved it" missing on a market's page: it comes from `/api/market` (lib/market.js), which reads the exchange's
   live score and biggest trades. If the exchange changed its API, that one file is where to look; the rest of the page
   works without it.
+- Headlines on a market's page ("In the news") come from Google News's RSS search via `/api/news` (lib/news.js). If
+  they stop, the rest of the page is unaffected; the rules that keep only relevant headlines are at the top of that file.
 - Wondering why a market isn't shown: open `/hidden` (unlisted). It lists the busiest markets the last reading
   left out and the rule that dropped each.
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
