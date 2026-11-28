@@ -67,7 +67,8 @@ Hovering shows when the exchange listed the market. Change the hours in
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
 - Polymarket renamed a tag: update the topic's `pm_tags`; the busiest 400 are read regardless.
 - Check it locally: `npm install`, then `npm run dev` and open http://localhost:3000. Data only: `npm run check`.
-- Icons are vendored into the page: edit the list in `scripts/icons.mjs`, then `npm run icons`.
+- Icons are vendored into the page: edit the list in `scripts/icons.mjs`, then `npm run icons` (subject icons come from
+  the `reicon` dev dependency, MIT; the rest from Iconify).
 - Logos, flags, crests and faces come from the shared library **github.com/thefirstparth/marks** (its README explains
   names, sources, licences and where gathering stops). `npm run marks` copies what the page needs into `public/marks/`
   and writes `public/logos.js`; the page never calls the library, so it works if the library disappears. A daily
