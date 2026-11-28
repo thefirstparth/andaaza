@@ -455,7 +455,11 @@
       ],
       "prefer": [
         "china|taiwan|pakistan|nato|oil"
-      ]
+      ],
+      "max": 10,
+      "extra_min_share": 0.01,
+      "rank_rest_by_score": true,
+      "$comment_cut": "Parth, 29 Nov 2026: World may show up to 10, so the war and ceasefire markets fit (the Israel x Iran ceasefire, the US x Iran ceasefire, the nuclear deal were cut at 5). The share is low because the 2028 US election's lifetime money dwarfs everything else."
     },
     {
       "id": "watch",
@@ -734,6 +738,7 @@
       "above ___",
       "price on",
       "rental price",
+      "trump out as president",
       "gpu rental",
       "price of bitcoin on",
       "hit $",
