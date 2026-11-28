@@ -271,7 +271,10 @@
       ],
       "prefer": [
         "(nba|pro basketball).*(champion|finals|mvp)"
-      ]
+      ],
+      "keep_similar": true,
+      "extra_min_share": 0.03,
+      "$comment_cut": "Parth, 29 Nov 2026: the MVP and the Western Conference champion 'could have been there'. The champion trades far more than anything else, so 20% of it cut everything; East and West look alike to the near-duplicate filter, so keep_similar."
     },
     {
       "id": "ai",
@@ -739,7 +742,6 @@
       "between $",
       "trump say",
       "elon musk # of",
-      "time person of the year",
       "youtube",
       "views of",
       "spread",
@@ -851,6 +853,13 @@
     }
   ],
   "misc": 9,
+  "money": {
+    "usd_inr": 93,
+    "$comment": "The page shows money in rupees by default (a button switches to dollars; Parth, 29 Nov 2026). The rate is read with each reading from the ECB's daily rate (Frankfurter), else open.er-api.com, else the last one kept (lib/fx.js). usd_inr is used only if none of those has ever answered: update it by hand now and then if you like (it was 93 on 27 Nov 2026). Floors and amounts in this file stay in US dollars, as the exchanges trade."
+  },
+  "fixture_playing_hours": 3,
+  "fixture_playing_hours_test": 120,
+  "$comment_fixture_playing": "How long after its start a match stays under Matches: most are over in a few hours; a Test match (cricket) lasts up to five days (Parth, 29 Nov 2026: 'nothing on Polymarket or Kalshi about India cricket??' while New Zealand v India was being played).",
   "fixtures_per_topic": 4,
   "fixture_min_volume_followed": 300,
   "$comment_pm_tags": "topics[].pm_tags: Polymarket tag slugs read for that subject on top of the busiest 400 overall. topics[].notable: teams and players whose matches count as famous enough for Coming up.",

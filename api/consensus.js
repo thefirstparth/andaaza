@@ -33,7 +33,7 @@ const stale = d => !d?.generated_at || Date.now() >= dueOf(d);
 function rebuild(prev) {
   let ix = null;
   building ||= (blobConfigured() ? readBlob(KPATH) : Promise.resolve(null))
-    .then(kalshiIndex => consensus({ kalshiIndex, onKalshiIndex: x => { ix = x; } }))
+    .then(kalshiIndex => consensus({ kalshiIndex, prevFx: (prev || mem)?.fx, onKalshiIndex: x => { ix = x; } }))
     .then(async out => {
       // Vercel may run several copies of this function: carry forward from whichever reading was saved last.
       let last = prev || mem;

@@ -80,6 +80,15 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   one more word; tickets, betting tips, previews, live blogs and scores pages are dropped; the same story on several
   sites is kept once. Checked on Fed, best AI model, Real Madrid v Alavés, Qatar GP, Jensen Huang, Netflix and
   Avengers questions: all kept headlines on topic. Edge-cached 30 min; Google down → no headlines, nothing else.
+- `lib/fx.js` (29 Nov 2026): **money in rupees.** The dollar's rate in rupees is read with each reading (ECB daily
+  rate via Frankfurter, at most every 6 h; else open.er-api.com; else the last rate kept; else config `money.usd_inr`)
+  and saved in it as `fx` (no extra writes). The page shows rupees by default; a ₹/$ button at the top right switches
+  to dollars (remembered on the device). Parth: "the way USD is in million… it should be correctly done for INR".
+  Rupees the Indian way: ₹850, ₹46,512 (1,00,000 grouping), ₹4.6L (lakh), ₹46L, ₹2.3Cr (crore), ₹3,720Cr, ₹1.2L Cr;
+  dollars $850, $4.4k, $19k, $1.2m, $3.4bn; one decimal under 10 of a unit, and a value that rounds up is written in
+  the next unit (never ₹100L). Manifold's play money stays Ṁ. A market's page says the rate and its date. Floors in
+  config and /hidden stay in dollars, as the exchanges trade. The phone's top bar shows the reading's date and time
+  ("29 Nov, 04:07"; Parth opens it days later and wants to know how old it is).
 - `lib/blob.js`: Blob read/write. `config/consensus.json`: every editorial choice in words.
 - Fallbacks: a source down → carry on (red dot); all down → last good reading with a "last good reading from …" note
   once it is over 3 h old and a new one fails to come (unreachable, or six asks without one); API down → each browser shows the last reading it kept (localStorage), within 1.5 s.
@@ -112,6 +121,14 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
 - A settled recurring question hands over to its next round (September's best AI model at 99% → October's).
 - Duplicates across sites merge into one card ("also: Kalshi 61%").
 - **Coming up** (sports only): matches within 7 days with a followed side or a name on the topic's `notable` list.
+  A match stays while it is being played: 3 h after its start, a Test match 120 h (config `fixture_playing_hours*`;
+  Parth, 29 Nov 2026: "nothing about India cricket??" while New Zealand v India was on, dropped 3 h after it began).
+- A follow is matched as a whole word or its "-n" form (India, Indian), never inside another name: "Indiana" made
+  the NBA Central Division a "followed" market and pushed out the MVP and West champion (29 Nov 2026).
+  NBA also has `keep_similar` (East and West champions looked like one question) and `extra_min_share` 0.03 (the
+  champion trades so much that 20% of it cut everything else).
+- **TIME Person of the Year is kept** (Parth, 29 Nov 2026, from /hidden); it was an excluded word. Titles with a
+  possessive ("Time's") now match their twin on the other exchange.
 - **Tide board (top 7), in this order, each with fallbacks:** Best AI model · Real Madrid · Football · Formula 1 ·
   Cricket · World · Most traded. **Label = what the market is (La Liga, Champions League…), never why it was picked.**
   The gauge shows the **real leader** (Barcelona 80%); the followed side's chance rides on a chip (Real Madrid 18%).
