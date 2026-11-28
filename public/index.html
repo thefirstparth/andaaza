@@ -130,7 +130,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .tl>svg.lg-b{fill:currentColor}.tl>svg.lg-a [stroke]{stroke-width:3.4}
 .tl.br{box-shadow:none;background:var(--b);color:var(--f,#fff)}
 .tl.br>svg{width:56%;height:56%}
-.tl.fg{background:var(--sunk)}.tl.fg>img{width:100%;height:100%;object-fit:cover}
+/* Flags are round artwork: drawn 1.42x so the circle covers the square tile (its corners never show), centred. */
+.tl.fg{position:relative;background:var(--sunk);box-shadow:none}.tl.fg>img{position:absolute;left:50%;top:50%;width:142%;height:142%;max-width:none;transform:translate(-50%,-50%)}
 .tl.ph>img{width:100%;height:100%;object-fit:cover}
 .tl.no{color:var(--s,var(--muted));background:var(--sunk);background:color-mix(in oklab,var(--s,#888) 13%,var(--card));box-shadow:none}.tl.no>svg{width:54%;height:54%}
 .tl.st>svg{width:62%;height:62%}.tl.st-sony>svg{width:86%;height:86%}
@@ -190,7 +191,9 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .t1{color:var(--c1)}.t2{color:var(--c2)}.t3{color:var(--c3)}.t4{color:var(--c4)}
 .chart .sv{stroke:var(--muted);stroke-width:1}
 .chart .fd{fill:var(--card);opacity:.72}
-.chart .sl{font:700 12.5px var(--sans);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.chart .sl{font:700 12.5px var(--sans)}.chart .slb{fill:var(--card);stroke:var(--line);stroke-width:1}
+/* While rewinding, the names at the lines' ends step aside: each name is said once, beside its dot. */
+.chart.scrubbing .ev,.chart.scrubbing .en{visibility:hidden}
 .chart .sp{stroke:var(--card);stroke-width:2}
 .c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}.c4{stroke:var(--c4);fill:var(--c4)}
 .ln.c1,.ln.c2,.ln.c3,.ln.c4{fill:none}
@@ -243,6 +246,9 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .score .st{font:700 10.5px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:0 7px;border-radius:999px;background:var(--sunk);color:var(--ink2)}
 .score .st.on{background:#d92d20;color:#fff}
 .score b{font:700 20px var(--num);letter-spacing:-.02em;white-space:nowrap}
+.score .nt{grid-column:1/-1;justify-self:center;font-size:13px;font-weight:600;color:var(--ink2);text-align:center}
+.score .src{grid-column:1/-1;justify-self:center;font-size:11.5px;font-weight:500;color:var(--muted)}
+.score b small{font-size:13px;color:var(--muted);font-weight:600}.score .bat{font-style:normal;color:#d92d20;font-size:9px;vertical-align:2px}
 /* In the news: headlines that name what the market is about (lib/news.js) */
 .news{display:grid;gap:8px}
 .news h2{margin:0;font:700 16px var(--sans)}
@@ -564,7 +570,9 @@ async function loadSparks(keys) {
 const sparkAll = () => { if (!D || spFor === D.generated_at) return; spFor = D.generated_at; SP.clear(); loadSparks(M.map(sparkKey)); };
 
 // A match's state, as the exchange reports it.
-const matchState = L => L.ended ? "Full time" : L.live ? (/^HT$/i.test(L.period) ? "Half time" : `Live${L.minute ? ` · ${L.minute}′` : L.period ? ` · ${L.period}${L.clock ? ` ${L.clock}` : ""}` : ""}`)
+// Cricket (ESPN's score panel): "NZ 356 · IND 160/7 (59.1 ov)", the session and where the match stands.
+const cricLine = L => `${L.home.code} ${L.home.runs || "–"} · ${L.away.code} ${L.away.runs || "–"}${(L.home.bat ? L.home : L.away).overs ? ` (${(L.home.bat ? L.home : L.away).overs} ov)` : ""}`;
+const matchState = L => L.cricket ? (L.ended ? "Result" : L.live ? `Live${L.period ? ` · ${L.period}` : ""}` : "Not started") : L.ended ? "Full time" : L.live ? (/^HT$/i.test(L.period) ? "Half time" : `Live${L.minute ? ` · ${L.minute}′` : L.period ? ` · ${L.period}${L.clock ? ` ${L.clock}` : ""}` : ""}`)
   : L.start && Date.parse(L.start) > Date.now() ? `Kicks off ${ist(L.start)} IST` : "Score";
 // Live scores on the rows: only for matches between kick-off and four hours after (a Test, five days), asked each minute while shown (one
 // small cached request per match; the exchanges are never asked more than once a minute however many people look).
@@ -578,7 +586,8 @@ function liveScores() {
   for (const el of els) { const c = BY[el.dataset.live]; if (!c || !/^https:\/\/(polymarket\.com\/event|kalshi\.com\/markets)\//.test(c.u)) continue;
     const u = `/api/market?only=score&u=${encodeURIComponent(c.u)}&m=${bucket}`;
     if (!SCORES.has(u)) SCORES.set(u, fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null));
-    SCORES.get(u).then(f => { const L = f?.live; if (!L || !L.score) return; const [h, a] = L.score.split("-");
+    SCORES.get(u).then(f => { const L = f?.live; if (L?.cricket) { if (L.live || L.ended) el.innerHTML = `<span class="lv${L.live ? " on" : ""}">${L.live ? "Live" : "Result"}</span> <span class="n">${esc(cricLine(L))}</span> · ${esc(binary(c) ? "yes" : c.o[0].name)}`; return; }
+      if (!L || !L.score) return; const [h, a] = L.score.split("-");
       // The score, then whose chance the big number is.
       el.innerHTML = `<span class="lv${L.live && !L.ended ? " on" : ""}">${esc(matchState(L))}</span> <span class="n">${esc(h)}–${esc(a)}</span> · ${esc(binary(c) ? "yes" : c.o[0].name)}`; }); }
 }
@@ -729,9 +738,9 @@ ${(() => { const room = Math.max(1, Math.floor((H - padT - padB) / 32)), e = S.m
   if (e.length && e[0].y < padT + 4) e.forEach((z, i) => (z.y = padT + 4 + i * gap));
   return e.map(z => `<text class="ev k${z.x.i + 1}" x="${W - padR + 10}" y="${z.y + 1}">${pc(z.x.s.at(-1)[1])}</text><text class="en" x="${W - padR + 10}" y="${z.y + 15}">${esc(opt.name ? opt.name(z.x) : "")}</text>`).join(""); })()}
 ${(opt.marks || []).map(m => `<g class="mk"><circle r="9" cx="${X(m.t)}" cy="${Y(m.p)}"/><text x="${X(m.t)}" y="${Y(m.p) + 3.5}">${m.n}</text></g>`).join("")}
-<g class="scrub" visibility="hidden"><rect class="fd" y="0" height="${H - padB + 2}"/><line class="sv" y1="${padT}" y2="${H - padB}"/>${S.map(x => `<circle class="sp c${x.i + 1}" r="4.5"/>`).join("")}${S.map(x => `<text class="sl k${x.i + 1}"></text>`).join("")}<text class="st" y="${padT - 3}"></text></g>
+<g class="scrub" visibility="hidden"><rect class="fd" y="0" height="${H - padB + 2}"/><line class="sv" y1="${padT}" y2="${H - padB}"/>${S.map(x => `<circle class="sp c${x.i + 1}" r="4.5"/>`).join("")}${S.map(x => `<g class="slg"><rect class="slb" rx="5" height="19"/><text class="sl k${x.i + 1}"></text></g>`).join("")}<text class="st" y="${padT - 3}"></text></g>
 <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
-    const svg = el.querySelector("svg"), g = svg.querySelector(".scrub"), line = g.querySelector(".sv"), dots = g.querySelectorAll(".sp"), lab = g.querySelector(".st"), fd = g.querySelector(".fd"), tags = g.querySelectorAll(".sl");
+    const svg = el.querySelector("svg"), g = svg.querySelector(".scrub"), line = g.querySelector(".sv"), dots = g.querySelectorAll(".sp"), lab = g.querySelector(".st"), fd = g.querySelector(".fd"), tags = g.querySelectorAll(".sl"), pills = g.querySelectorAll(".slb");
     const at = (s, t) => { let best = s[0]; for (const p of s) { if (p[0] <= t) best = p; else break; } return best; };
     const move = ev => {
       const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; if (x < padL - 4 || x > W - padR + 4) return;
@@ -743,11 +752,15 @@ ${(opt.marks || []).map(m => `<g class="mk"><circle r="9" cx="${X(m.t)}" cy="${Y
       const right = X(t) < W - padR - 90, ys = vals.map((v, j) => ({ j, y: Y(v.p) })).sort((a, b) => a.y - b.y);
       for (let k = 1; k < ys.length; k++) ys[k].y = Math.max(ys[k].y, ys[k - 1].y + 15);
       ys.forEach(({ j, y }) => { const tg = tags[j]; tg.textContent = `${opt.name ? opt.name(S[j]) : ""} ${pc(vals[j].p)}`.trim();
-        tg.setAttribute("x", X(t) + (right ? 9 : -9)); tg.setAttribute("y", y + 4); tg.setAttribute("text-anchor", right ? "start" : "end"); });
+        tg.setAttribute("x", X(t) + (right ? 12 : -12)); tg.setAttribute("y", y + 4.5); tg.setAttribute("text-anchor", right ? "start" : "end");
+        // A solid pill behind each label, so no line shows through it.
+        let w = 0; try { w = tg.getComputedTextLength(); } catch {} w = w || tg.textContent.length * 7;
+        const pb = pills[j]; pb.setAttribute("width", w + 10); pb.setAttribute("x", right ? X(t) + 7 : X(t) - 17 - w); pb.setAttribute("y", y - 9); });
+      svg.classList.add("scrubbing");
       lab.textContent = atTime(t, span); const lw = lab.textContent.length * 6.4; lab.setAttribute("x", Math.min(Math.max(X(t) - lw / 2, padL), W - padR - lw));
       opt.onScrub(vals, t, span);
     };
-    const leave = () => { g.setAttribute("visibility", "hidden"); opt.onScrub(null); };
+    const leave = () => { g.setAttribute("visibility", "hidden"); svg.classList.remove("scrubbing"); opt.onScrub(null); };
     svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", leave); svg.addEventListener("pointercancel", leave);
     svg.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") setTimeout(leave, 1500); });
   };
@@ -840,7 +853,10 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   // The score and the biggest bets: facts only, never a guess at why.
   const whyOf = (f, sw, span) => {
     const L = f?.live, sc = $("#dsc"); if (!sc) return;
-    if (L && (L.score || L.minute)) { const [h, a] = String(L.score || "").split("-"), home = L.teams?.find(t => t.side === "home")?.name, away = L.teams?.find(t => t.side === "away")?.name;
+    if (L?.cricket) {
+      const side = t => `<span class="${t === L.home ? "hm" : ""}">${named(t.name)}${t.bat && L.live ? ` <i class="bat" title="Batting">●</i>` : ""}</span>`;
+      sc.innerHTML = `<div class="score cric"><span class="st${L.live ? " on" : ""}">${esc(matchState(L))}</span>${side(L.home)}<b>${esc(L.home.runs || "–")} <small>v</small> ${esc(L.away.runs || "–")}</b>${side(L.away)}${L.note ? `<span class="nt">${esc(L.note)}${(L.home.bat ? L.home : L.away).overs ? ` · ${esc((L.home.bat ? L.home : L.away).overs)} overs` : ""}</span>` : ""}<span class="src">Score from ${esc(L.source)}</span></div>`;
+    } else if (L && (L.score || L.minute)) { const [h, a] = String(L.score || "").split("-"), home = L.teams?.find(t => t.side === "home")?.name, away = L.teams?.find(t => t.side === "away")?.name;
       const state = esc(matchState(L));
       sc.innerHTML = `<div class="score"><span class="st${L.live && !L.ended ? " on" : ""}">${state}</span>${home && h != null && a != null ? `<span class="hm">${named(home)}</span><b>${esc(h)}–${esc(a)}</b><span>${named(away)}</span>` : `<b>${esc(L.score)}</b>`}</div>`; } else sc.innerHTML = "";
     const bets = (f?.bets || []).filter(b => !span || (b.at * 1000 >= span[0] - 6e4 && b.at * 1000 <= span[1] + 6e4)).sort((a, b) => b.cash - a.cash).slice(0, 5);

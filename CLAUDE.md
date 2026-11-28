@@ -251,6 +251,15 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - **Match rows** say when and whose: "Today 06:30 · Thunder", with the chance once, on the right (Parth: "why the
   repetition of percentage?"). **Lists are one column, always.** Two columns from 1280 px were tried and removed the same night
   (Parth, 29 Nov 2026: "I am not able to even read the details… Do not do this"): they cut every detail line short.
+- **Cricket scores from ESPN** (Parth, 29 Nov 2026: "I thought you were going to show live score here"): neither
+  exchange publishes a cricket score and both settle cricket by ESPNcricinfo, so `cricketScore` in lib/market.js reads
+  ESPN's public score panel (site.api.espn.com/apis/site/v2/sports/cricket/scorepanel, free, no key), matching the two
+  sides' names and the start within a day. The card: "Live · Day 3 · Session 1", "356 v 163/7", "India trail by 193
+  runs · 59.4 overs", "Score from ESPNcricinfo"; the row: "Live NZ 356 · IND 163/7 (59.4 ov) · Draw". ESPN down → no
+  score. (The House of 1400 reads ESPN too, but Andaaza never calls it.)
+- **Flags fill their tile** (they are round artwork; drawn 1.42× and centred, so no circle-in-a-square).
+- While dragging across the chart, the names at the lines' ends hide; each line is named once, in a solid pill
+  beside its dot (a halo let the line show through as dots).
 - **Every tile has colour** (Parth, 29 Nov 2026): a market with no logo shows its subject's icon on a light tint of
   the subject's colour (`SUBJ_C` in index.html: F1 red, football green, AI blue, money gold, film purple…); brand tiles
   stay solid, so a tint always means a subject, never a company. Film markets show their **studio** (config
