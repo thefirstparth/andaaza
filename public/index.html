@@ -88,6 +88,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .q small>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .q small>span.ld{color:var(--ink2);font-weight:600;flex:0 1 auto}
 .q small .n{font-family:var(--num);font-weight:700}
+.lv{font:700 10px/1.6 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border-radius:999px;background:var(--sunk);color:var(--ink2)}
+.lv.on{background:#d92d20;color:#fff}
 .v{text-align:right;display:grid;justify-items:end;gap:3px}
 .v b{font:700 18px var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .chg{font:700 11.5px var(--num);padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--muted);white-space:nowrap}
@@ -489,12 +491,31 @@ async function loadSparks(keys) {
 }
 const sparkAll = () => { if (!D || spFor === D.generated_at) return; spFor = D.generated_at; SP.clear(); loadSparks(M.map(sparkKey)); };
 
+// A match's state, as the exchange reports it.
+const matchState = L => L.ended ? "Full time" : L.live ? (/^HT$/i.test(L.period) ? "Half time" : `Live${L.minute ? ` · ${L.minute}′` : L.period ? ` · ${L.period}${L.clock ? ` ${L.clock}` : ""}` : ""}`)
+  : L.start && Date.parse(L.start) > Date.now() ? `Kicks off ${ist(L.start)} IST` : "Score";
+// Live scores on the rows: only for matches between kick-off and four hours after, asked each minute while shown (one
+// small cached request per match; the exchanges are never asked more than once a minute however many people look).
+const liveWindow = c => { const k = Date.parse(c.st || ""); return c.match && k && Date.now() > k - 6e4 && Date.now() < k + 4 * 36e5; };
+const SCORES = new Map();
+function liveScores() {
+  const els = $$("[data-live]").slice(0, 12); if (!els.length) return;
+  const bucket = Math.floor(Date.now() / 6e4);
+  for (const el of els) { const c = BY[el.dataset.live]; if (!c || !/^https:\/\/(polymarket\.com\/event|kalshi\.com\/markets)\//.test(c.u)) continue;
+    const u = `/api/market?only=score&u=${encodeURIComponent(c.u)}&m=${bucket}`;
+    if (!SCORES.has(u)) SCORES.set(u, fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null));
+    SCORES.get(u).then(f => { const L = f?.live; if (!L || !L.score) return; const [h, a] = L.score.split("-");
+      // The score, then whose chance the big number is.
+      el.innerHTML = `<span class="lv${L.live && !L.ended ? " on" : ""}">${esc(matchState(L))}</span> <span class="n">${esc(h)}–${esc(a)}</span> · ${esc(binary(c) ? "yes" : c.o[0].name)}`; }); }
+}
+setInterval(() => { if (!document.hidden && D) liveScores(); }, 6e4);
+
 // ---- rows
 const sw = () => matchMedia("(min-width:1000px)").matches;
 function row(c) {
   const o = c.o, d = today(c), two = binary(c)
     ? `<span class="ld">${c.match ? esc(ends(c)) : "Chance of yes"}</span><span class="x">${money(c.v)} today</span>`
-    : c.match ? `<span class="ld">${esc(ends(c))}${c.c ? ` · ${esc(c.c)}` : ""}</span><span>${esc(o[0].name)} ${pc(o[0].prob)}</span>`
+    : c.match ? `<span class="ld"${liveWindow(c) ? ` data-live="${c.id}"` : ""}>${esc(ends(c))}${c.c ? ` · ${esc(c.c)}` : ""}</span><span>${esc(o[0].name)} ${pc(o[0].prob)}</span>`
     : `<span class="ld">${esc(o[0].name)}</span>${o[1] ? `<span>${esc(o[1].name)} ${pc(o[1].prob)}</span>` : ""}<span class="x">${money(c.v)} today</span>`;
   return `<a class="row" href="#m-${c.id}">${tile(c)}<span class="q"><b>${c.m || c.f ? `<span class="star" aria-label="Must-have or followed">★</span> ` : ""}${esc(tidy(c.t))}</b><small>${newTag(c)}${nlTag(c)}${two}</small></span>${spark(c, sw() ? 84 : 44, 24)}<span class="v"><b>${pc(o[0].prob)}</b>${chg(d)}</span></a>`;
 }
@@ -546,7 +567,7 @@ function home() {
   $("#side").innerHTML = `<section class="rail"><h3>Moving now <button data-cat="moving">All</button></h3>${V.movers.slice(0, 6).map((m, i) => rr(m, i, "d")).join("") || `<p>Nothing has moved much today.</p>`}</section>
 <section class="rail"><h3>Most traded today <button data-cat="traded">All</button></h3>${V.traded.slice(0, 6).map((m, i) => rr(m, i, "v")).join("")}</section>`;
 }
-function paint() { if (!D) return; cats(); home(); fillSparks(); }
+function paint() { if (!D) return; cats(); home(); fillSparks(); liveScores(); }
 function go(cat, topic = null, push = true) {
   st = { cat, topic, q: "" }; $("#sq").value = ""; const h = hashOf(cat, topic);
   if (push && location.hash !== h) history.pushState(null, "", h || location.pathname); store.set("az-cat", cat === "trending" || cat === "following" || cat === "moving" ? cat : "");
@@ -690,7 +711,7 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   const whyOf = (f, sw, span) => {
     const L = f?.live, sc = $("#dsc"); if (!sc) return;
     if (L && (L.score || L.minute)) { const [h, a] = String(L.score || "").split("-"), home = L.teams?.find(t => t.side === "home")?.name, away = L.teams?.find(t => t.side === "away")?.name;
-      const state = L.ended ? "Full time" : L.live ? `Live${L.minute ? ` · ${esc(L.minute)}′` : ""}${L.period === "HT" ? " · half time" : ""}` : L.start && Date.parse(L.start) > Date.now() ? `Kicks off ${ist(L.start)} IST` : "Score";
+      const state = esc(matchState(L));
       sc.innerHTML = `<div class="score"><span class="st${L.live && !L.ended ? " on" : ""}">${state}</span>${home && h != null && a != null ? `<span class="hm">${named(home)}</span><b>${esc(h)}–${esc(a)}</b><span>${named(away)}</span>` : `<b>${esc(L.score)}</b>`}</div>`; } else sc.innerHTML = "";
     const bets = (f?.bets || []).filter(b => !span || (b.at * 1000 >= span[0] - 6e4 && b.at * 1000 <= span[1] + 6e4)).sort((a, b) => b.cash - a.cash).slice(0, 5);
     const during = m => (f?.bets || []).filter(b => b.at * 1000 >= m.from[0] - 6e4 && b.at * 1000 <= m.to[0] + 6e4).sort((a, b) => b.cash - a.cash)[0];
