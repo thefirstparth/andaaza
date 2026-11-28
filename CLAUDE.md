@@ -55,6 +55,11 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   (play money, marked). Kalshi is read in full at most every **6 h** into a saved index of ~450 relevant events;
   between scans those markets are re-priced 100 per request (~4 s total instead of ~40 s). If a scan fails, the old
   index keeps being re-priced; retry after 1 h.
+- `api/history.js` + `lib/history.js` (28 Nov 2026, for the redesign's charts): price history read from Polymarket's
+  CLOB (`prices-history`) and Kalshi (`candlesticks`) when asked, never stored. Each outcome in a reading carries a key
+  `h` ("pm:<token>" or "ks:<series>:<ticker>"); `?h=<keys>&r=1D|1W|1M|ALL|SPARK` (≤6 keys, ≤90 for SPARK, the week's
+  ~32-point line for rows). Edge-cached 10–60 min, so traffic doesn't multiply exchange reads. Kalshi hours without a
+  trade use the bid/ask middle. An exchange down → empty lines (502, not cached); the page must cope.
 - `lib/blob.js`: Blob read/write. `config/consensus.json`: every editorial choice in words.
 - Fallbacks: a source down → carry on (red dot); all down → last good reading with a "last good reading from …" note
   once it is over 3 h old and a new one fails to come (unreachable, or six asks without one); API down → each browser shows the last reading it kept (localStorage), within 1.5 s.

@@ -14,8 +14,11 @@ three sources exist. (It began inside The House of 1400 as "Pulse", then "Consen
 ## How it runs
 - `public/index.html`: the whole page (HTML, CSS, JS in one file). No framework and no build step: Vercel serves
   `public/` as it is. The poster is the same page at `/poster`.
-- `api/consensus.js`: the page's only data call. Serves the newest reading at once (memory, then Blob), reads the
+- `api/consensus.js`: the page's main data call. Serves the newest reading at once (memory, then Blob), reads the
   markets again in the background when the reading is over fifteen minutes old.
+- `api/history.js` + `lib/history.js`: price history for charts, read from Polymarket's and Kalshi's public APIs only
+  when asked (`/api/history?h=<keys>&r=1D|1W|1M|ALL|SPARK`) and cached at the edge for 10 to 60 minutes. Each contender
+  in a reading carries its key (`h`). Nothing is stored; if an exchange is down its charts are empty, nothing else.
 - `lib/consensus.js`: reads the three sources, sorts markets into subjects, picks and ranks them.
 - `config/consensus.json`: every choice in words: subjects and their keywords, must-haves, follows, exclusions,
   minimums, the tide board. Most changes are edits here, not code.
@@ -55,6 +58,7 @@ Hovering shows when the exchange listed the market. Change the hours in
 - A subject shows the wrong things: edit its `words`, `must` or `prefer` in `config/consensus.json`.
 - A source changed its API: its reader is one function in `lib/consensus.js` (`polymarket`, `kalshiScan` and
   `kalshiReprice`, `manifold`). To switch a source off, make its function return `[]`.
+- Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
 - Polymarket renamed a tag: update the topic's `pm_tags`; the busiest 400 are read regardless.
 - Check it locally: `npm install`, then `npm run dev` and open http://localhost:3000. Data only: `npm run check`.
 - Icons are vendored into the page: edit the list in `scripts/icons.mjs`, then `npm run icons`.
