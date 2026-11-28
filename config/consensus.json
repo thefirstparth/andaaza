@@ -863,8 +863,9 @@
     "$comment": "The page shows money in rupees by default (a button switches to dollars; Parth, 29 Nov 2026). The rate is read with each reading from the ECB's daily rate (Frankfurter), else open.er-api.com, else the last one kept (lib/fx.js). usd_inr is used only if none of those has ever answered: update it by hand now and then if you like (it was 93 on 27 Nov 2026). Floors and amounts in this file stay in US dollars, as the exchanges trade."
   },
   "studios": {
-    "$comment": "A box-office or film market's tile shows the studio that releases the film, when its title (or the leader's name) matches (Parth, 29 Nov 2026). Only studios with a free mark: Disney (also Marvel, Pixar, Lucasfilm, 20th Century), Warner Bros. (also DC), Sony Pictures. Marvel's own, Universal, Paramount, Lionsgate and A24 have none, so their films keep the subject's coloured tile. Add a film by adding its name; read only in Screen & culture subjects.",
-    "disney": "avengers|marvel|captain america|black panther|fantastic four|x-men|thunderbolts|toy story|zootopia|frozen|moana|hexed|pixar|incredibles|star wars|mandalorian|avatar|lilo|tron",
+    "$comment": "A box-office or film market's tile shows the studio that releases the film, when its title (or the leader's name) matches (Parth, 29 Nov 2026). Only studios with a free mark: Marvel Studios, Disney (also Pixar, Lucasfilm, 20th Century), Warner Bros. (also DC), Sony Pictures. Universal, Lionsgate and A24 have none in Simple Icons or thesvg, and thesvg's Paramount (an anniversary badge) and DreamWorks (unreadable small) were left out, so their films keep the subject's coloured tile. Spider-Man is Sony's release, so it is listed under Sony. Add a film by adding its name; read only in Screen & culture subjects.",
+    "marvel": "avengers|marvel|captain america|black panther|fantastic four|x-men|thunderbolts|blade|shang-chi|eternals",
+    "disney": "toy story|zootopia|frozen|moana|hexed|pixar|incredibles|star wars|mandalorian|avatar|lilo|tron",
     "warnerbros": "batman|superman|supergirl|dune|harry potter|mortal kombat|lord of the rings|conjuring|godzilla|kong",
     "sony": "spider-man|spider man|venom|jumanji|karate kid|resident evil"
   },

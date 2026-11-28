@@ -264,8 +264,12 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   the subject's colour (`SUBJ_C` in index.html: F1 red, football green, AI blue, money gold, film purple…); brand tiles
   stay solid, so a tint always means a subject, never a company. Film markets show their **studio** (config
   `studios`, patterns on the title or the leader, Screen & culture only): Disney (also Marvel, Pixar, Lucasfilm, 20th
-  Century) from the logo library, Warner Bros. and Sony vendored from Simple Icons by `npm run icons`. Marvel's own
-  mark, Universal, Paramount, Lionsgate and A24 are in no free set, so their films keep the tinted tile.
+  Century) from the logo library; Warner Bros. and Sony from Simple Icons and Marvel Studios from thesvg
+  (github.com/glincker/thesvg; Parth has the developers' permission for this private use), vendored by `npm run icons`.
+  Universal, Lionsgate and A24 are in neither set; thesvg's Paramount is an anniversary badge and DreamWorks is
+  unreadable small, so those films keep the tinted tile. The reading carries the studio as `sd` (`st` is a match's
+  start time: reusing it made film markets look like matches). Miscellaneous's icon is Reicon's Shapes (Parth: the
+  sparkles "looks like a Gemini logo"), in cyan.
 - **GPU rental prices are excluded** (Parth: "I don't care about the rental price of B300 or B200"): `exclude.words`
   "rental price", "gpu rental".
 - **Subject icons are Reicon** (MIT, github.com/dqev/reicon; Parth linked it 29 Nov 2026): outline weight, copied into
