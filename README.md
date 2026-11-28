@@ -64,6 +64,9 @@ Hovering shows when the exchange listed the market. Change the hours in
   works without it.
 - Headlines on a market's page ("In the news") come from Google News's RSS search via `/api/news` (lib/news.js). If
   they stop, the rest of the page is unaffected; the rules that keep only relevant headlines are at the top of that file.
+- Amounts in rupees: the rate comes with each reading (`lib/fx.js`: the ECB's daily rate via Frankfurter, else
+  open.er-api.com, else the last one kept). If both services stop for good, the page keeps the last rate; set
+  `money.usd_inr` in `config/consensus.json` to a current rate if you ever start from nothing. The ₹/$ button switches.
 - Wondering why a market isn't shown: open `/hidden` (unlisted). It lists the busiest markets the last reading
   left out and the rule that dropped each.
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
