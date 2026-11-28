@@ -64,8 +64,13 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
 - `api/market.js` + `lib/market.js` (29 Nov 2026): "what moved it" for a market's page, from the exchanges' own public
   data only: Polymarket's event (gamma: `score`, `period`, `elapsed`, `live`, `ended`, `teams` for matches) and the
   biggest trades (data-api v2 `trades?condition=…&filter_type=CASH&filter_amount=500`); Kalshi's event markets and
-  `markets/trades` (≥$500). Read when a page opens, never stored; edge-cached 60 s while a match is live, else 10 min.
-  An exchange down → the section is left out.
+  `markets/trades` (≥$500), and a Kalshi game's score from its milestone (`milestones?related_event_ticker=`, then
+  `live_data/{type}/milestone/{id}`: home/away score or points, period, clock, status). Read when a page opens, never
+  stored; edge-cached 60 s while a match is live, else 10 min. An exchange down → the section is left out.
+  `&only=score` skips the trades: **match rows on every list show the live score** ("LIVE · 67′ 1–2 · Alavés") from
+  kick-off to 4 h after, asked once a minute while shown (Parth, 29 Nov 2026: "if Polymarket and Kalshi publish live
+  scores, we should add that"). One wording for a match's state everywhere (`matchState`): Live · 67′ / Live · Q4 3:12 /
+  Half time / Full time / Kicks off 20:00 IST.
 - `lib/blob.js`: Blob read/write. `config/consensus.json`: every editorial choice in words.
 - Fallbacks: a source down → carry on (red dot); all down → last good reading with a "last good reading from …" note
   once it is over 3 h old and a new one fails to come (unreachable, or six asks without one); API down → each browser shows the last reading it kept (localStorage), within 1.5 s.
