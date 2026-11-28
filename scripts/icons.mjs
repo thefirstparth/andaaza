@@ -18,6 +18,9 @@ const ICON_LIST = {
   "t:film": "reicon:Film", "t:ott": "reicon:Tv", "t:celebs": "reicon:Star", "t:watch": "reicon:ClapperboardPlay",
   "u:moon": "material-symbols:dark-mode-rounded", "u:sun": "material-symbols:light-mode-rounded", "u:poster": "material-symbols:filter-frames-rounded", "u:speak": "material-symbols:volume-up-rounded",
   "s:instagram": "simple-icons:instagram", "s:linkedin": "simple-icons:linkedin", "u:retro": "material-symbols:radio-rounded", "s:claude": "simple-icons:claude",
+  // Film studios (Parth, 29 Nov 2026): the tile of a box-office market, from config/consensus.json "studios". Disney is
+  // already in the logo library; Marvel, Universal, Lionsgate and A24 are in no free icon set.
+  "st:warnerbros": "simple-icons:warnerbros", "st:sony": "simple-icons:sony",
 };
 
 async function build(WANT) {

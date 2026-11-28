@@ -862,6 +862,12 @@
     "usd_inr": 93,
     "$comment": "The page shows money in rupees by default (a button switches to dollars; Parth, 29 Nov 2026). The rate is read with each reading from the ECB's daily rate (Frankfurter), else open.er-api.com, else the last one kept (lib/fx.js). usd_inr is used only if none of those has ever answered: update it by hand now and then if you like (it was 93 on 27 Nov 2026). Floors and amounts in this file stay in US dollars, as the exchanges trade."
   },
+  "studios": {
+    "$comment": "A box-office or film market's tile shows the studio that releases the film, when its title (or the leader's name) matches (Parth, 29 Nov 2026). Only studios with a free mark: Disney (also Marvel, Pixar, Lucasfilm, 20th Century), Warner Bros. (also DC), Sony Pictures. Marvel's own, Universal, Paramount, Lionsgate and A24 have none, so their films keep the subject's coloured tile. Add a film by adding its name; read only in Screen & culture subjects.",
+    "disney": "avengers|marvel|captain america|black panther|fantastic four|x-men|thunderbolts|toy story|zootopia|frozen|moana|hexed|pixar|incredibles|star wars|mandalorian|avatar|lilo|tron",
+    "warnerbros": "batman|superman|supergirl|dune|harry potter|mortal kombat|lord of the rings|conjuring|godzilla|kong",
+    "sony": "spider-man|spider man|venom|jumanji|karate kid|resident evil"
+  },
   "fixture_playing_hours": 3,
   "fixture_playing_hours_test": 120,
   "$comment_fixture_playing": "How long after its start a match stays under Matches: most are over in a few hours; a Test match (cricket) lasts up to five days (Parth, 29 Nov 2026: 'nothing on Polymarket or Kalshi about India cricket??' while New Zealand v India was being played).",
