@@ -71,6 +71,15 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   kick-off to 4 h after, asked once a minute while shown (Parth, 29 Nov 2026: "if Polymarket and Kalshi publish live
   scores, we should add that"). One wording for a match's state everywhere (`matchState`): Live · 67′ / Live · Q4 3:12 /
   Half time / Full time / Kicks off 20:00 IST.
+- `api/news.js` + `lib/news.js` (29 Nov 2026): **"In the news" on a market's page**, from Google News's public RSS
+  search. Parth chose it knowing Google describes the feed as for personal use ("do this, but better": in the Daily
+  Index's Fed list only 2 of 5 headlines were relevant). No AI: a headline is kept only when it names the question's
+  names (capitalised phrases minus role/title words like "Grand Prix", "Decision", "Driver"; club suffixes FC/CF
+  ignored; a long name also by a distinctive last word, "Alavés"), meets one of the question's own words (two when it
+  has three or more; synonyms like increase→hike/raise; plurals), and, when the leader is a name, names the leader or
+  one more word; tickets, betting tips, previews, live blogs and scores pages are dropped; the same story on several
+  sites is kept once. Checked on Fed, best AI model, Real Madrid v Alavés, Qatar GP, Jensen Huang, Netflix and
+  Avengers questions: all kept headlines on topic. Edge-cached 30 min; Google down → no headlines, nothing else.
 - `lib/blob.js`: Blob read/write. `config/consensus.json`: every editorial choice in words.
 - Fallbacks: a source down → carry on (red dot); all down → last good reading with a "last good reading from …" note
   once it is over 3 h old and a new one fails to come (unreachable, or six asks without one); API down → each browser shows the last reading it kept (localStorage), within 1.5 s.
@@ -195,6 +204,15 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   understand what those percentages mean"): every list that shows a market's big number (rows, the side rails, "More
   in …") names its leader under the title ("Google", "By December 31", "Yes"). The move line names both sides: "▲
   Deportivo Alavés overtook Real Madrid CF (was 88%)"; on a market's page there is no separate "New leader" tag beside it.
+- **What to watch** (Parth, 29 Nov 2026: "why don't we have the number 1? What about movies? …which movies and which
+  series to watch"): a subject in Screen & culture, read before Film and Series, for the weekly Netflix charts (US and
+  global, shows and movies; the four #1s are must-haves) and box-office openings; Polymarket tags `top-netflix` and
+  `box-office`; floor $300; `keep_similar` (the near-duplicate filter thought "top US Netflix show" and "top global
+  Netflix movie" were one question) and lower `extra_min_score` so more charts fit. **No exchange runs an India chart**
+  (checked Polymarket and Kalshi); Netflix's own public Top 10 by country would be a different kind of source.
+- **Match rows** say when and whose: "Today 06:30 · Thunder", with the chance once, on the right (Parth: "why the
+  repetition of percentage?"). **Long lists run in two columns from 1280 px** (the board and every single-list page;
+  Parth: "a lot of unnecessary white space").
 - **GPU rental prices are excluded** (Parth: "I don't care about the rental price of B300 or B200"): `exclude.words`
   "rental price", "gpu rental".
 - **Subject icons are Reicon** (MIT, github.com/dqev/reicon; Parth linked it 29 Nov 2026): outline weight, copied into

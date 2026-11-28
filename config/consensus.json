@@ -455,6 +455,37 @@
       ]
     },
     {
+      "id": "watch",
+      "label": "What to watch",
+      "area": "screen",
+      "$comment": "Parth, 29 Nov 2026: 'which movies and which series to watch… what is trending to watch'. The weekly Netflix charts (US and global, shows and movies; the #1s are must-haves) and box-office openings. Read first so they don't fall into Film or Series; a lower floor because these trade little; keep_similar because the charts look alike to the near-duplicate filter ('top US Netflix show' and 'top global Netflix movie' are different questions). No exchange runs an India chart. extra_min_score/extra_min_share are lower here so the #2 charts show too.",
+      "words": [
+        "netflix show",
+        "netflix movie",
+        "netflix top 10",
+        "netflix series",
+        "box office",
+        "opening weekend",
+        "weekend box office"
+      ],
+      "pm_tags": [
+        "top-netflix",
+        "box-office"
+      ],
+      "min_volume": 300,
+      "keep_similar": true,
+      "must": [
+        "top us netflix (show|movie)",
+        "top global netflix (show|movie)",
+        "opening weekend box office"
+      ],
+      "prefer": [
+        "india|indian|bollywood|hindi"
+      ],
+      "extra_min_score": 1000,
+      "extra_min_share": 0.02
+    },
+    {
       "id": "film",
       "label": "Bollywood & film",
       "area": "screen",
@@ -611,8 +642,27 @@
     },
     "us_politics": {
       "$comment": "Polymarket markets tagged with any of 'tags' are US domestic politics and stay off, unless they also carry one of 'unless' (world affairs, foreign elections; 'culture' and 'science' keep curiosities like aliens). Added 28 Sep 2026 after an ActBlue market got through (Parth: 'keep away').",
-      "tags": ["politics", "trump", "trump presidency", "us politics", "u.s. politics", "us elections", "congress", "us election"],
-      "unless": ["world", "geopolitics", "global elections", "world elections", "international", "middle east", "foreign policy", "culture", "science"]
+      "tags": [
+        "politics",
+        "trump",
+        "trump presidency",
+        "us politics",
+        "u.s. politics",
+        "us elections",
+        "congress",
+        "us election"
+      ],
+      "unless": [
+        "world",
+        "geopolitics",
+        "global elections",
+        "world elections",
+        "international",
+        "middle east",
+        "foreign policy",
+        "culture",
+        "science"
+      ]
     },
     "$comment": "Parth's standing exclusions: US domestic politics, US economic policy including the Fed, American football, baseball, hockey and college sport, esports, crypto price ladders, weather, post and view counts. NBA, film, TV and celebrities are in (26 Sep 2026). Crypto out entirely (26 Sep 2026).",
     "words": [
@@ -679,7 +729,9 @@
       "say ",
       "up or down",
       "above ___",
-      "price on", "rental price", "gpu rental",
+      "price on",
+      "rental price",
+      "gpu rental",
       "price of bitcoin on",
       "hit $",
       "reach $",
@@ -810,7 +862,8 @@
   "board": {
     "$comment": "The top of the page (Trending): six slots in order (best AI model, Real Madrid, football, Formula 1, cricket, world), then the top_traded most traded markets not already there. Labels name the market; the gauge shows its leader; the followed side's chance rides on a chip. Each slot falls back to its subject's top market.",
     "ai": "which company has (the )?best ai model",
-    "club": "real madrid", "top_traded": 4
+    "club": "real madrid",
+    "top_traded": 4
   },
   "follow_note": "Barcelona is followed as a rival (a hatewatch), not a team Parth supports.",
   "must_cap": 2,

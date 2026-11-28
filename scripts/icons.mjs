@@ -15,7 +15,7 @@ const ICON_LIST = {
   "t:f1": "reicon:Flag", "t:football": "reicon:Football", "t:cricket": "material-symbols:sports-cricket-rounded",
   "t:tennis": "reicon:Tennis", "t:nba": "reicon:Basketball", "t:ai": "reicon:Cpu",
   "t:money": "reicon:ChartTrend", "t:india": "reicon:Flag2", "t:world": "reicon:Globe2",
-  "t:film": "reicon:Film", "t:ott": "reicon:Tv", "t:celebs": "reicon:Star",
+  "t:film": "reicon:Film", "t:ott": "reicon:Tv", "t:celebs": "reicon:Star", "t:watch": "reicon:ClapperboardPlay",
   "u:moon": "material-symbols:dark-mode-rounded", "u:sun": "material-symbols:light-mode-rounded", "u:poster": "material-symbols:filter-frames-rounded", "u:speak": "material-symbols:volume-up-rounded",
   "s:instagram": "simple-icons:instagram", "s:linkedin": "simple-icons:linkedin", "u:retro": "material-symbols:radio-rounded", "s:claude": "simple-icons:claude",
 };

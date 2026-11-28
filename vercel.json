@@ -16,7 +16,8 @@
   "functions": {
     "api/consensus.js": { "includeFiles": "config/consensus.json", "maxDuration": 60 },
     "api/history.js": { "maxDuration": 30 },
-    "api/market.js": { "maxDuration": 30 }
+    "api/market.js": { "maxDuration": 30 },
+    "api/news.js": { "maxDuration": 20 }
   },
   "headers": [
     { "source": "/", "headers": [{ "key": "cache-control", "value": "public, max-age=0, must-revalidate" }] }
