@@ -177,12 +177,23 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   draws to the latest trade (fresher than the reading); when it is later, the legend, table, move line and "today"
   all take the chart's last prices so numbers and lines always agree ("prices to 03:11 IST" in the facts line). A match
   keeps one order (home, draw, away) so each side keeps its colour. Under the chart: the live score card (Polymarket's
-  score and minute; "Full time"; "Kicks off …"), then **What moved it**: the chart's three biggest swings in the range
-  (change over a 24th of the range, ≥3 pts, numbered on the chart, with the biggest bet placed meanwhile) and the five
-  biggest bets in the range ("$11k on Deportivo Alavés at 57%", "against" for No/sells). Facts only, said so on the
-  page: "Andaaza shows what happened and when; it doesn't guess why." Researched first: the-daily-index (Rishabh Raj's
-  site) explains moves with Google News RSS headlines plus a Gemini sentence; both are ruled out here (no AI; Google
-  News RSS is for personal use). Polymarket comments exist but are mostly empty or noise; not used.
+  score and minute; "Full time"; "Kicks off …"), then **Big bets**: the five largest single bets in the range
+  ("$11k on Deportivo Alavés at 57%", "against" for No/sells), said plainly to show where money went, not why.
+  **Numbered swing markers were tried and removed** (Parth, 29 Nov 2026: "are we able to identify why… if it's just a
+  movement we're marking, it feels useless"): a mark that only says "it moved here" adds nothing the line doesn't.
+  Don't bring them back without a cause to attach. Researched: the-daily-index (Rishabh Raj's site) lists news from a
+  Google News RSS search (no AI in that list) and writes "Why it moved" with Gemini; Google News RSS is for personal,
+  non-commercial use, and AI is out, so neither is used here. Polymarket comments exist but are mostly empty or noise.
+- **A number always says whose it is** (Parth, 29 Nov 2026, of "More in AI & tech": "zero information… I don't
+  understand what those percentages mean"): every list that shows a market's big number (rows, the side rails, "More
+  in …") names its leader under the title ("Google", "By December 31", "Yes"). The move line names both sides: "▲
+  Deportivo Alavés overtook Real Madrid CF (was 88%)"; on a market's page there is no separate "New leader" tag beside it.
+- **GPU rental prices are excluded** (Parth: "I don't care about the rental price of B300 or B200"): `exclude.words`
+  "rental price", "gpu rental".
+- **Subject icons are Reicon** (MIT, github.com/dqev/reicon; Parth linked it 29 Nov 2026): outline weight, copied into
+  the page by `npm run icons` from the `reicon` dev dependency (never fetched at run time); cricket keeps Material's
+  (Reicon has none). Its sister set 3Dicons was not used: its licence forbids redistribution, and 3D clip-art clashes
+  with the flat brand tiles.
 - **Week lines** come from one or two `/api/history?r=SPARK` requests per reading, identical for every visitor so the
   edge cache answers them; until then (or if an exchange is down) a faint dashed line.
 - Kept from before: the reading's 15-minute rhythm, "updating now", the last-good-reading note only after real failure,
