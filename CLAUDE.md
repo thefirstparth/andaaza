@@ -251,6 +251,12 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - **Match rows** say when and whose: "Today 06:30 · Thunder", with the chance once, on the right (Parth: "why the
   repetition of percentage?"). **Lists are one column, always.** Two columns from 1280 px were tried and removed the same night
   (Parth, 29 Nov 2026: "I am not able to even read the details… Do not do this"): they cut every detail line short.
+- **Every tile has colour** (Parth, 29 Nov 2026): a market with no logo shows its subject's icon on a light tint of
+  the subject's colour (`SUBJ_C` in index.html: F1 red, football green, AI blue, money gold, film purple…); brand tiles
+  stay solid, so a tint always means a subject, never a company. Film markets show their **studio** (config
+  `studios`, patterns on the title or the leader, Screen & culture only): Disney (also Marvel, Pixar, Lucasfilm, 20th
+  Century) from the logo library, Warner Bros. and Sony vendored from Simple Icons by `npm run icons`. Marvel's own
+  mark, Universal, Paramount, Lionsgate and A24 are in no free set, so their films keep the tinted tile.
 - **GPU rental prices are excluded** (Parth: "I don't care about the rental price of B300 or B200"): `exclude.words`
   "rental price", "gpu rental".
 - **Subject icons are Reicon** (MIT, github.com/dqev/reicon; Parth linked it 29 Nov 2026): outline weight, copied into
