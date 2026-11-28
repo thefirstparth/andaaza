@@ -59,6 +59,9 @@ Hovering shows when the exchange listed the market. Change the hours in
 - A subject shows the wrong things: edit its `words`, `must` or `prefer` in `config/consensus.json`.
 - A source changed its API: its reader is one function in `lib/consensus.js` (`polymarket`, `kalshiScan` and
   `kalshiReprice`, `manifold`). To switch a source off, make its function return `[]`.
+- "What moved it" missing on a market's page: it comes from `/api/market` (lib/market.js), which reads the exchange's
+  live score and biggest trades. If the exchange changed its API, that one file is where to look; the rest of the page
+  works without it.
 - Wondering why a market isn't shown: open `/hidden` (unlisted). It lists the busiest markets the last reading
   left out and the rule that dropped each.
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
