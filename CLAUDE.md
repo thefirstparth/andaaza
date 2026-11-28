@@ -39,7 +39,8 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
 
 ## Architecture (tiny on purpose)
 - `public/index.html`: the entire page (HTML+CSS+JS, no framework, no build). Icons are vendored between
-  `ICONS:BEGIN/END` by `npm run icons` (Iconify: Material Symbols rounded + Simple Icons).
+  `ICONS:BEGIN/END` by `npm run icons` (Iconify: Material Symbols rounded + Simple Icons; the subject icons stand in
+  as tiles for markets without a mark).
 - `public/logos.js` + `public/marks/`: logos, flags, club crests and faces, copied by `npm run marks` from the shared
   library **thefirstparth/marks** (public; its README/CLAUDE.md hold the naming, sources, limits and the daily routine).
   Loaded after first paint as lazy pictures with `?v=hash`; never fetched from anyone at run time; without them names
@@ -128,7 +129,41 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   Tech had 5 of 10 Currents, Sport is the longest and already fills 4 of 7 board gauges): top gauges → Currents →
   Where the money is → World → Tech → Sport → Money → Screen → Misc. Area order lives in config `areas`.
 
-## Design (Parth approved each of these; don't regress them)
+## Design: the redesign (Nov 2026, live once Parth approves the preview)
+Parth (Nov 2026): "mobile first, good on web… easy to navigate… see trends the way Polymarket shows it… the mobile
+view is very cluttered". Two rounds of mockups: he liked only the watchlist, then picked **F, "Watchlist Pro"** (Polymarket
+and Kalshi's direction, done cleanly, "no AI slop"), then **B, app tiles** for logos. "Everything except the name" could
+change; **one theme only**, between light and dark ("not a lot of dark, not a lot of white").
+- `public/index.html` is still one file, no framework, no build. Geist (reading) + Geist Mono (numbers), with system fonts
+  as fallback. Colours are plain tokens on `:root`. Brand neel (the drop) and marigold (the अंदाज़ा seal, the New tag).
+- **Navigation:** top bar (drop + Andaaza + seal, search with "/", the reading line: time, next update, a dot that is
+  green / marigold "updating" / red when a source is down; hover lists the sources). Categories under it: Trending ·
+  Moving · New · Most traded | each area | Matches · ★ Following. An area shows its subjects as chips. Phone: tab bar
+  (Home, Moving, Search, Following). Every page has an address: `#moving`, `#sport`, `#sport/football`, `#m-<market>`
+  (a hash of its address, stable across readings); the old `#currents`, `#favourites`, `#where-the-money-is` still work.
+- **Rows** (8 to 10 a phone screen is the aim): app tile · question (★ for must-haves and follows) · small line (leader;
+  on a wider screen also the runner-up and money today; New / New leader tags first) · the leader's week line · chance
+  and today's change. Trending = the tide board's markets, then each area's top five (two or three columns on wide
+  screens). Desktop's right column: Moving now and Most traded today.
+- **Tiles:** a competition or commodity in the title, else the leader's mark, else a name in the question (flags and
+  brand drawings only for one-word names), else the subject's icon. Brand drawings are white on the brand's colour
+  (`BRAND` in index.html, keyed by the drawing's id in logos.js; light colours get an ink logo); flags fill the tile;
+  crests sit on a light tile. No new logo files: logos.js already has the shapes.
+- **A market's page** (opens over the list; Back returns to the same place): crumbs, tile + question, its move ("▲ 14
+  pts in a day · was 43%" or "Overtook …"), Added, a legend for up to four contenders that follows the scrubber, the
+  chart (1D / 1W / 1M / All from `/api/history`, scrub with mouse or finger), every contender in a table (week line,
+  today, chance), the exchange and its "also" prices, more from the same subject. Manifold has no history here: the page
+  says so and gives the day-ago price.
+- **Week lines** come from one or two `/api/history?r=SPARK` requests per reading, identical for every visitor so the
+  edge cache answers them; until then (or if an exchange is down) a faint dashed line.
+- Kept from before: the reading's 15-minute rhythm, "updating now", the last-good-reading note only after real failure,
+  this device's last copy within 1.5 s, marks repainting on a new `/marks/version.json`, Added / New, New leader,
+  the footer's words, Credits.
+- Dropped: Day/Night/Retro, the water gauges and waves, the lehariya header, the dictionary line, the poster (`/poster`
+  now opens the same page; ask Parth before rebuilding a poster), Instrument/Bricolage fonts.
+- Big monitors (2300 px and wider) draw everything 1.25× (CSS `zoom`; ignored by browsers without it).
+
+## Earlier design: water gauges (Sep to Nov 2026, replaced by the redesign; kept for the decisions behind it)
 - **Water is the theme.** Numbers are drawn twice and masked by the waterline: subject colour above, white below
   (the "Oklahoma City 22%" look Parth loves). Board numbers all sit bottom-left. Names never cross the waterline
   (≥50%: name at the foot, under water; <50%: at the head).

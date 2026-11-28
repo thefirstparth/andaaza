@@ -7,13 +7,14 @@ Built by Parth Bhatia (https://bhatia.page).
 ## For whoever looks after it next
 
 Andaaza, at https://getandaaza.vercel.app, shows what Polymarket, Kalshi and Manifold think about the things Parth
-follows, as water levels. It is a site of its own: its own repository and Vercel project, and no schedule. It calls no AI.
+follows, as a clean list with each market's week line, and a chart for each. It is a site of its own: its own repository and Vercel project, and no schedule. It calls no AI.
 It keeps running as long as the Vercel project, its Blob store and at least one of the
 three sources exist. (It began inside The House of 1400 as "Pulse", then "Consensus"; the history came with it.)
 
 ## How it runs
 - `public/index.html`: the whole page (HTML, CSS, JS in one file). No framework and no build step: Vercel serves
-  `public/` as it is. The poster is the same page at `/poster`.
+  `public/` as it is. Charts and week lines come from `/api/history`; brand colours for the logo tiles are the
+  `BRAND` table in the page.
 - `api/consensus.js`: the page's main data call. Serves the newest reading at once (memory, then Blob), reads the
   markets again in the background when the reading is over fifteen minutes old.
 - `api/history.js` + `lib/history.js`: price history for charts, read from Polymarket's and Kalshi's public APIs only
