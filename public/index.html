@@ -5,949 +5,687 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Andaaza</title>
-<meta name="description" content="Andaaza (अंदाज़ा): the world's best guess, with money on it. Prediction markets on the things Parth follows, and what everyone is betting on.">
-<meta name="theme-color" content="#f5f6fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1114" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Andaaza (अंदाज़ा): watch the world change its mind. What the world's prediction markets think, read every quarter hour.">
+<meta name="theme-color" content="#f6f7f8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Cpath d='M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M0 35q8-5 16 0t16 0 16 0 16 0V64H0z' fill='%233f46a8' clip-path='url%28%23c%29'/%3E%3Cpath d='M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z' fill='none' stroke='%233f46a8' stroke-width='4.5' stroke-linejoin='round'/%3E%3C/svg%3E">
-<script>var P0=fetch("/api/consensus").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});P0.catch(function(){});try{var t=localStorage.getItem("cons-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<!-- Logos, flags, crests and faces beside names (public/logos.js and public/marks/, copied by `npm run marks` from the library github.com/thefirstparth/marks): loaded
-     on the side, so the markets never wait for them; without the file the page shows no marks. -->
+<script>var P0=fetch("/api/consensus").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});P0.catch(function(){});</script>
+<!-- Logos, flags and crests (public/logos.js and public/marks/, copied by `npm run marks` from the library
+     github.com/thefirstparth/marks). Loaded beside the page; without them every name and tile still shows. -->
 <script src="/logos.js" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Instrument Sans for everything that is read, Instrument Serif italic for the name and the section titles.
-     The big numbers (gauges, Currents, rows, the clock) are Bricolage Grotesque, narrowed (Parth chose it, 29 Sep 2026,
-     over Anek Latin, Big Shoulders, Fraunces, Martian Mono and Unbounded); without it they fall back to Instrument Sans.
-     Retro keeps its own printed numbers. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700&display=swap" media="print" onload="this.media='all'">
-<!-- Tiro Devanagari Hindi, only for the Devanagari on the page (the name and the area seals); Noto Nastaliq Urdu only
-     for اندازہ in the definition. Both loaded as those letters alone. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&text=%D8%A7%D9%86%D8%AF%D8%A7%D8%B2%DB%81&display=swap" media="print" onload="this.media='all'">
+<!-- Geist for reading, Geist Mono for numbers. They load beside the page: until they arrive (or if Google Fonts is
+     down) the device's own sans and monospace stand in, with the same layout. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@500..700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&text=%E0%A4%85%E0%A4%82%E0%A4%A6%E0%A4%BE%E0%A4%9C%E0%A4%BC%E0%A4%96%E0%A5%87%E0%A4%B2%E0%A4%9F%E0%A4%95%E0%A4%AA%E0%A5%88%E0%A4%B8%E0%A5%81%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A4%B0%E0%A4%AB&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Colour, as a system (26 Sep 2026). A quiet neutral ground; one brand hue, deep water; and every subject a tonal
-   palette on one hue wheel in OKLCH, so each is equally bold at the same lightness and none shouts over another
-   (Material 3's tonal palettes). Tone roles: --a the subject's ink and its water, --ac its container, --a2/--a3 the
-   field's lesser outcomes, --on text on the water. Night mode is near-black for OLED, with lighter, softer inks.
-   Floating controls are glass (Liquid Glass): translucent, blurred, hairline edge. Shapes are generous. */
+/* One look, between light and dark (Parth, Nov 2026: "not a lot of dark, not a lot of white"). Plain CSS only:
+   grid, custom properties, masks. Everything here works in any browser from the last five years. */
 :root{
+  --bg:#e9ecee; --card:#f6f7f8; --sunk:#e1e5e8; --ink:#111518; --ink2:#38424a; --muted:#66717a; --line:#d3d9dd; --line2:#e3e7ea;
+  --acc:#2b4fd8; --neel:#3f46a8; --mari:#d9861c; --up:#178149; --down:#c8372c; --upbg:#dcefe3; --downbg:#f8e1de;
+  --c1:#2b4fd8; --c2:#df6a12; --c3:#13917f; --c4:#a52a8c;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --num:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --gut:clamp(16px,3vw,48px); --r:16px;
   color-scheme:light;
-  --bg:oklch(.975 .006 265);--bg2:oklch(.955 .009 265);--card:#fff;--ink:oklch(.2 .02 245);--ink2:oklch(.42 .02 240);--muted:oklch(.56 .015 240);
-  --line:oklch(.9 .008 235);--line2:oklch(.94 .006 235);
-  --sea:oklch(.45 .15 268);--tide:oklch(.66 .09 262);--foam:oklch(.93 .03 268);--marigold:oklch(.72 .16 62);
-  --up:oklch(.55 .15 150);--down:oklch(.56 .19 27);
-  --La:.56;--Ca:.17;--Lc:.955;--Cc:.035;--L2:.72;--L3:.86;--C2:.12;--C3:.07;--on:#fff;
-  --glass:color-mix(in oklab,var(--card) 62%,transparent);--glass-edge:color-mix(in oklab,#fff 70%,transparent);
-  --shadow:0 1px 1px oklch(.2 .02 245 / .04),0 12px 32px -18px oklch(.2 .02 245 / .3);
-  --sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
---fig:"Bricolage Grotesque","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --display:"Instrument Serif","Iowan Old Style","Palatino",Georgia,serif;
-  --deva:"Tiro Devanagari Hindi","Noto Serif Devanagari","Kohinoor Devanagari",serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="retro"]){
-  color-scheme:dark;--bg:oklch(.14 .008 240);--bg2:oklch(.17 .01 240);--card:oklch(.19 .012 240);--ink:oklch(.95 .006 240);--ink2:oklch(.8 .012 240);--muted:oklch(.64 .015 240);
-  --line:oklch(.27 .012 240);--line2:oklch(.23 .01 240);--sea:oklch(.78 .11 270);--tide:oklch(.6 .09 265);--foam:oklch(.26 .05 270);--marigold:oklch(.8 .14 70);--up:oklch(.78 .15 150);--down:oklch(.74 .15 27);
-  --La:.8;--Ca:.14;--Lc:.26;--Cc:.05;--L2:.6;--L3:.4;--C2:.1;--C3:.06;--on:oklch(.16 .02 240);
-  --glass:color-mix(in oklab,var(--card) 58%,transparent);--glass-edge:color-mix(in oklab,#fff 12%,transparent);
-  --shadow:0 1px 1px rgba(0,0,0,.3),0 14px 36px -18px rgba(0,0,0,.85)}}
-:root[data-theme="dark"]{
-  color-scheme:dark;--bg:oklch(.14 .008 240);--bg2:oklch(.17 .01 240);--card:oklch(.19 .012 240);--ink:oklch(.95 .006 240);--ink2:oklch(.8 .012 240);--muted:oklch(.64 .015 240);
-  --line:oklch(.27 .012 240);--line2:oklch(.23 .01 240);--sea:oklch(.78 .11 270);--tide:oklch(.6 .09 265);--foam:oklch(.26 .05 270);--marigold:oklch(.8 .14 70);--up:oklch(.78 .15 150);--down:oklch(.74 .15 27);
-  --La:.8;--Ca:.14;--Lc:.26;--Cc:.05;--L2:.6;--L3:.4;--C2:.1;--C3:.06;--on:oklch(.16 .02 240);
-  --glass:color-mix(in oklab,var(--card) 58%,transparent);--glass-edge:color-mix(in oklab,#fff 12%,transparent);
-  --shadow:0 1px 1px rgba(0,0,0,.3),0 14px 36px -18px rgba(0,0,0,.85)}
-/* ---- Retro: an old printed tide almanac. Aged paper, printer's inks (the same neel and marigold, every subject a
-   muted ink), halftone dots in the water, double rules instead of glass, tight corners, a book face for reading and
-   a typewriter face for the numbers. Same layout, same water. ---- */
-:root[data-theme="retro"]{
-  color-scheme:light;--bg:#efe5cf;--bg2:#e7dbbf;--card:#f8f0dd;--ink:#2a1f16;--ink2:#4c3c2d;--muted:#7a6750;--line:#cfbc98;--line2:#dfd0ae;
-  --sea:#2e3a86;--tide:#6c74ab;--foam:#e4dcc5;--marigold:#b35d17;--up:#2e6a39;--down:#a13a29;
-  --La:.45;--Ca:.1;--Lc:.905;--Cc:.03;--L2:.62;--L3:.78;--C2:.07;--C3:.045;--on:#f8f0dd;
-  --glass:#efe5cf;--glass-edge:#2a1f16;--shadow:none;
-  --sans:"Libre Caslon Text","Iowan Old Style",Georgia,serif;--num:"IBM Plex Mono",ui-monospace,Menlo,monospace;--fig:var(--sans)}
-
-/* The hue wheel: areas, then subjects. Yellows cannot hold much chroma, so money and India carry less. */
-[data-a=sport]{--h:150}[data-a=tech]{--h:215}[data-a=money]{--h:85;--k:.75}[data-a=world]{--h:262}[data-a=screen]{--h:320}[data-a=misc]{--h:240;--k:.15}
-[data-k],[data-a=all]{--h:240;--k:.15}
-[data-a=fav]{--h:70;--k:.95}[data-a=moves]{--h:268;--k:.85}[data-a=flow]{--h:262;--k:.6}
-[data-k=f1]{--h:27;--k:1}[data-k=tennis]{--h:50;--k:1}[data-k=india]{--h:68;--k:.9}[data-k=money]{--h:88;--k:.72}[data-k=football]{--h:150;--k:1}[data-k=cricket]{--h:180;--k:.85}
-[data-k=ai]{--h:222;--k:.95}[data-k=world]{--h:262;--k:.9}[data-k=nba]{--h:285;--k:1}[data-k=film]{--h:308;--k:1}[data-k=celebs]{--h:340;--k:1}[data-k=ott]{--h:5;--k:1}
-[data-a],[data-k]{--a:oklch(var(--La) calc(var(--Ca) * var(--k,1)) var(--h));--ac:oklch(var(--Lc) calc(var(--Cc) * var(--k,1)) var(--h));
-  --a2:oklch(var(--L2) calc(var(--C2) * var(--k,1)) var(--h));--a3:oklch(var(--L3) calc(var(--C3) * var(--k,1)) var(--h))}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-a{color:inherit}
-button{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--sea);outline-offset:3px;border-radius:8px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.4 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--card)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 [hidden]{display:none!important}
-/* The page always fills the screen's width (laptop, 1080p, a 27-inch, an ultra-wide or a monitor on its side), with
-   margins that grow gently; on wide screens everything is also scaled up smoothly (fitMonitor), so nothing floats in
-   a column of white. Long text keeps its own measure (ch limits). */
-:root{--gut:clamp(16px,3vw,64px)}
-.wrap{margin:0 auto;padding-inline:var(--gut)}
-.ic{fill:currentColor;display:inline-block;vertical-align:-.15em}
-.eyebrow{font:700 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gut{padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.wrap{margin:0 auto}
+.up{color:var(--up)}.dn{color:var(--down)}.fl{color:var(--muted)}
+.ic{width:1em;height:1em;fill:currentColor;flex:none}
 
-/* ---- the water: a box from the floor to the level (--pv, a plain number) plus half a crest, masked by one shape
-   (a crest on a tall column) pinned to its top, so no seam can show. Inside it, a full-height copy of the dry layer
-   in white, so every letter is colour on pale above the water and white on colour below it. Only percentages and a
-   fixed mask position: nothing that browsers disagree on. ---- */
-.wbox{position:absolute;left:0;right:0;bottom:0;font-style:normal;height:calc((var(--pv) + var(--bob)) * 1% + 4px);overflow:hidden;background:var(--a);color:var(--on);-webkit-mask:var(--wave) 0 0/var(--ww) 3000px repeat-x;mask:var(--wave) 0 0/var(--ww) 3000px repeat-x}
-.wbox>.wfull.wfull{top:auto;bottom:0;height:calc((100% - 4px) * 100 / (var(--pv) + var(--bob)));color:var(--on);background:none}
-:root{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 3000'%3E%3Cpath d='M0 4C12 .8 24 .8 36 4S60 7.2 72 4V3000H0z'/%3E%3C/svg%3E")}
-/* The sea state comes from the data: how far the market moved today (see seaOf). Calm is a long low swell, choppy
-   short steep waves that run faster. Each box starts its wave at its own point (--ph), so no two move in step. */
-:root{--ww:72px;--wt:11s}
-[data-sea=calm]{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 3000'%3E%3Cpath d='M0 4C20 2 40 2 60 4S100 6 120 4V3000H0z'/%3E%3C/svg%3E");--ww:120px;--wt:18s}
-[data-sea=choppy]{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 3000'%3E%3Cpath d='M0 4C7.3 -.5 14.7 -.5 22 4S36.7 8.5 44 4V3000H0z'/%3E%3C/svg%3E");--ww:44px;--wt:5s}
-@media (prefers-reduced-motion:no-preference){.wbox{animation:tide var(--wt) linear infinite;animation-delay:calc(var(--ph,0) * -1s)}}
-@keyframes tide{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:var(--ww) 0;mask-position:var(--ww) 0}}
-/* The level is a registered number, so the water can rise: the tide board fills on first load, and every gauge moves
-   from its old level to its new one when a reading arrives. Browsers without this simply show the level. */
-@property --pv{syntax:"<number>";inherits:true;initial-value:50}
-@media (prefers-reduced-motion:no-preference){
-  :is(.staff,.gauge)[data-u]{transition:--pv 1.4s cubic-bezier(.3,.7,.2,1),border-color .2s}
-  .board.rise .staff{animation:rise 1.5s cubic-bezier(.3,.7,.2,1) both}
-  .board.rise .post:nth-child(2) .staff{animation-delay:.07s}.board.rise .post:nth-child(3) .staff{animation-delay:.14s}.board.rise .post:nth-child(4) .staff{animation-delay:.21s}
-  .board.rise .post:nth-child(5) .staff{animation-delay:.28s}.board.rise .post:nth-child(6) .staff{animation-delay:.35s}.board.rise .post:nth-child(7) .staff{animation-delay:.42s}
-}
-@keyframes rise{from{--pv:3}}
-/* The water breathes while the page is open: the line rises and falls around its level (the numbers stay still), by
-   as much as the market moved today. Calm barely stirs, choppy heaves. Each gauge on its own clock. */
-@property --bob{syntax:"<number>";inherits:true;initial-value:0}
-:root{--bob:0}
-[data-sea=calm]{--amp:.5;--bt:7s}[data-sea=normal]{--amp:1;--bt:5.5s}[data-sea=choppy]{--amp:2;--bt:4s}
-@media (prefers-reduced-motion:no-preference){
-  [data-sea] .wbox{animation:tide var(--wt) linear infinite,bob var(--bt,6s) ease-in-out infinite alternate;animation-delay:calc(var(--ph,0) * -1s),calc(var(--ph,0) * -.7s)}
-}
-@keyframes bob{from{--bob:calc(var(--amp,1) * -1)}to{--bob:var(--amp,1)}}
-/* Yesterday's level, as on a harbour gauge: a dashed mark. */
-.was{position:absolute;left:0;right:0;bottom:calc(var(--pp) * 1%);border-top:1.5px dashed currentColor;opacity:.55;pointer-events:none}
+/* ---- top bar: the name, search, the reading; categories under it ---- */
+.tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
+.tb-r1{display:flex;align-items:center;gap:16px;height:56px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:750;font-size:19px;letter-spacing:-.03em;flex:none}
+.logo svg{width:24px;height:24px;color:var(--neel)}
+.logo .seal{font:400 13px/1 "Tiro Devanagari Hindi",serif;letter-spacing:0;color:#fff;background:var(--mari);padding:4px 6px 3px;border-radius:6px}
+.srch{flex:1;max-width:520px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:10px;background:var(--sunk);color:var(--muted)}
+.srch svg{width:16px;height:16px;flex:none}
+.srch input{flex:1;min-width:0;border:0;background:none;font:500 14px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
+.srch input:focus{outline:none}
+.srch kbd{font:600 11px var(--sans);padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.rd{margin-left:auto;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.rd .dot{width:7px;height:7px;border-radius:50%;background:var(--up);flex:none}
+.rd .dot.wait{background:var(--mari);animation:pulse 1.4s ease-in-out infinite}
+.rd .dot.off{background:var(--down)}
+@keyframes pulse{50%{opacity:.35}}
+.cats{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;height:42px;align-items:stretch}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;padding:0 1px;display:flex;align-items:center;gap:5px}
+.cats button:hover{color:var(--ink2)}
+.cats button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.cats .sep{width:1px;background:var(--line);margin:11px 0;flex:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:6px 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--ink2);background:var(--card);border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 
-/* ---- the controls: Poster and the look (Day, Night, Retro). Top right of the header, above the clock, and again at
-   the right end of the glass top bar once it slides in, so they are always in reach and never cover the markets. ---- */
-.ctl{display:flex;gap:4px;align-items:center;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-edge);
-  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--shadow)}
-.mast .ctl{position:absolute;top:clamp(14px,2.2vw,26px);right:0;z-index:2}
-.ctl button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:transparent;border-radius:999px;padding:7px 14px;font:700 13.5px var(--sans);cursor:pointer;color:var(--ink)}
-.ctl button:hover{background:color-mix(in oklab,var(--ink) 7%,transparent)}
-.ctl .ic{width:16px;height:16px}
-.ctl .js-theme{background:var(--ink);color:var(--bg)}
-.ctl .js-theme:hover{background:color-mix(in oklab,var(--ink) 85%,transparent)}
-.ctl .js-theme .ic{color:#f0c860}
-.chips .ctl{flex:none;margin-left:10px;padding:3px;box-shadow:none}
-.chips .ctl button{padding:5px 11px;font-size:12.5px}
-/* On a phone the header's buttons need their own line above the name; in the top bar they are icons only. */
-@media (max-width:600px){.chips .ctl .t{display:none}.chips .ctl button{padding:6px 8px}}
+/* ---- sections and rows ---- */
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.sec-h h2{margin:0;font:700 19px/1.2 var(--sans);letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
+.sec-h h2 .hi{font:400 13px/1 "Tiro Devanagari Hindi",serif;color:var(--mari)}
+.sec-h button{font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}
+.sec-p{margin:-6px 0 12px;font-size:12.5px;color:var(--muted)}
+.sub-h{margin:16px 0 8px;font:700 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.home{display:grid;gap:0 32px}
+.list{min-width:0}
+.cols{display:grid;gap:0 24px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 44px 54px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line2)}
+.row:last-child{border-bottom:0}
+.row:hover{background:color-mix(in oklab,var(--sunk) 45%,var(--card))}
+.q{min-width:0}
+.q b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:650;font-size:14px;line-height:1.25;letter-spacing:-.01em}
+.q small{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.q small>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.q small>span.ld{color:var(--ink2);font-weight:600;flex:0 1 auto}
+.q small .n{font-family:var(--num);font-weight:700}
+.v{text-align:right;display:grid;justify-items:end;gap:3px}
+.v b{font:700 18px var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.chg{font:700 11.5px var(--num);padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chg.up{background:var(--upbg);color:var(--up)}.chg.dn{background:var(--downbg);color:var(--down)}
+.star{color:#d98a04}
+.empty{padding:16px;color:var(--muted);margin:0}
+/* A phone keeps the leader (or a match's time) on the small line; the runner-up and the money wait for a wider screen. */
+@media (max-width:999px){.q small>span:not(.ld){display:none}}
 
-/* ---- masthead: the name engraved over depth soundings, and the reading ---- */
-.mast{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:18px 40px;padding-block:clamp(28px,5vw,64px) clamp(18px,3vw,30px);border-bottom:1.5px solid var(--ink)}
-.iso{position:absolute;inset:0 calc(-1 * var(--gut));z-index:-1;width:calc(100% + 2 * var(--gut));height:100%;color:var(--tide);opacity:.16;pointer-events:none}
-.iso path{fill:none;stroke-width:1.6;stroke-linecap:round}
-.iso .a{stroke:var(--sea)}.iso .b{stroke:var(--marigold)}.iso .c{stroke:var(--tide)}
-/* Faint, and fading out towards the edges and the foot, so it colours the masthead without crossing the name. */
-.iso{-webkit-mask:radial-gradient(closest-side at 42% 42%,#000 35%,transparent);mask:radial-gradient(closest-side at 42% 42%,#000 35%,transparent)}
-.name{display:flex;align-items:flex-end;gap:clamp(10px,1.6vw,20px)}
-.mark{width:clamp(52px,6.4vw,84px);height:auto;flex:none;margin-bottom:.3em}
-/* The drop leads the name, sized in the name's own ems: it sits on the baseline and is lifted so its middle meets the
-   middle of the capitals (Instrument Serif's cap height is .7em), so it is centred on the word at every size. */
-.mast h1 .mark.lead,.pv .ph h1 .mark.lead{width:auto;height:.62em;margin:0 .1em 0 0;align-self:baseline;position:relative;top:calc(-1 * var(--dl,.057em))}
-/* The mark: the gauge drop, the page's own device. Drawn on a 64 grid and centred both ways; the water inside moves
-   like the gauges' water. */
-.mark .o{fill:none;stroke:var(--sea);stroke-width:3.6;stroke-linejoin:round}
-.mark .w{fill:var(--sea)}
-@media (prefers-reduced-motion:no-preference){.mark .w{animation:markw 4s linear infinite}}
-@keyframes markw{to{transform:translateX(32px)}}
-.mast h1{margin:0;font:italic 400 clamp(60px,11vw,150px)/.82 var(--display);letter-spacing:-.02em;color:var(--ink);display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .16em}
-/* अंदाज़ा: the name in its own script, small, in marigold, sitting on the same line like a seal beside a signature. */
-/* The seal: अंदाज़ा beside the name, the area's Hindi name beside each title. Sits on the title's baseline, then is
-   lifted (--lift, in the seal's own ems) so its middle meets the middle of the title's lowercase letters (the x-height,
-   where the eye reads a mostly lowercase word); inside, the letters'
-   main band (headline stroke to baseline) is centred, with equal room above and below for the vowel marks.
-   Measured for Instrument Serif and Tiro Devanagari Hindi; fixed proportions, so it holds at every size. */
-.dev{--lift:.515em;--band:-.03em;font:400 .3em/1 var(--deva);letter-spacing:0;color:var(--marigold);display:inline-block;box-sizing:border-box;height:1.62em;line-height:1.62em;padding:0 .36em;border:1.5px solid currentColor;border-radius:.32em;font-style:normal;position:relative;top:calc(-1 * var(--lift))}
-.dev>i{font-style:normal;position:relative;top:var(--band)}
-/* The name is the headword: under it one dictionary line (say it, how, what it is, its Urdu spelling, what it
-   means), then the hero line. Each script says the word once: Andaaza in the name, अंदाज़ा in the seal, اندازہ here. */
-.dict{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 0;font:400 16px/1.4 var(--sans);color:var(--ink2)}
-.say{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:var(--sea);color:var(--card);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
-.say:hover{transform:scale(1.06)}.say .ic{width:19px;height:19px}
-.say.on{animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 7px color-mix(in oklab,var(--sea) 22%,transparent)}}
-.dict .ipa{color:var(--muted)}
-.dict .pos{font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.dict .ur{display:inline-block;line-height:1;font-size:18px;font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro",serif;color:var(--marigold)}
-.dict .def{color:var(--ink)}
-.mast .hero{margin:16px 0 0;font:400 clamp(21px,2.4vw,30px)/1.2 var(--sans);letter-spacing:-.01em;color:var(--ink);max-width:36ch}
-.reading{display:grid;gap:8px;justify-items:end;text-align:right;font:500 13.5px/1.35 var(--sans);color:var(--muted);min-width:230px}
-.reading .clock{font:700 clamp(34px,4vw,48px)/.9 var(--fig);font-variation-settings:"wdth" 75;color:var(--ink);letter-spacing:-.01em}
-.reading .clock small{font:600 13.5px var(--sans);color:var(--muted);letter-spacing:0;margin-left:6px}
-.reading .src{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
-.reading .src span{display:inline-flex;align-items:center;gap:6px}
-.reading .src i{width:7px;height:7px;border-radius:50%;background:var(--up)}
-.reading .src .off i{background:var(--down)}
-.reading .src .wait i{background:var(--muted)}
-.reading .upd b{color:var(--ink);font-weight:700}
-.reading .upd .now{display:inline-flex;align-items:center;gap:6px;color:var(--sea);font-weight:700}
-.reading .upd .now i{width:7px;height:7px;border-radius:50%;background:currentColor}
-@media (prefers-reduced-motion:no-preference){.reading .upd .now i{animation:breath 1.2s ease-in-out infinite}}
-@keyframes breath{50%{opacity:.25}}
-.reading .stale{max-width:34ch;font:600 12.5px/1.4 var(--sans);color:var(--ink);background:color-mix(in oklab,var(--marigold) 22%,var(--card));padding:8px 12px;border-radius:14px}
-@media (max-width:760px){.mast{grid-template-columns:1fr;padding-top:calc(clamp(28px,5vw,64px) + 44px)}.reading{justify-items:start;text-align:left}.reading .src{justify-content:flex-start}}
+/* tags: New (marigold, a market first shown here in the past 48 h) and New leader (a status: outline, no fill) */
+.nw{display:inline-block;flex:none;font:700 9.5px/1.5 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:0 5px;border-radius:999px;background:var(--mari);color:#fff}
+.nlt{display:inline-block;flex:none;font:700 9.5px/1.4 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:0 5px;border-radius:4px;border:1px solid currentColor;color:var(--ink2)}
 
-/* Retro details (the tokens above do the colour). */
-[data-theme=retro] body{background-image:radial-gradient(rgba(70,45,20,.07) .8px,transparent 1px);background-size:3px 3px}
-[data-theme=retro] .wbox{background-image:radial-gradient(color-mix(in oklab,var(--on) 30%,transparent) .9px,transparent 1.2px);background-size:5px 5px}
-[data-theme=retro] :is(.staff b,.gauge b,.cur .fr b,.mini b,.wr .p,.reading .clock,.pv .it b,.key b){font-family:var(--num);font-weight:600;letter-spacing:-.05em;font-variation-settings:normal}
-[data-theme=retro] :is(.tk,.staff,.cur,.fx,.mini,.wr){border-radius:6px;border:1.5px solid color-mix(in oklab,var(--ink) 45%,transparent)}
-[data-theme=retro] :is(.chip,.focus,.social a,.ctl,.ctl button,.say){border-radius:4px}
-[data-theme=retro] .chips{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:3px double var(--ink)}
-[data-theme=retro] .ctl{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:1.5px solid var(--ink);box-shadow:none}
-[data-theme=retro] :is(.mast,.pv .ph){border-bottom:3px double var(--ink)}
-[data-theme=retro] .sh{border-bottom:1px solid var(--ink)}
-[data-theme=retro] .social .ig{background:#8b3a62}
-[data-theme=retro] .iso{opacity:.22}
-[data-theme=retro] .post .lbl{letter-spacing:.03em}
+/* the right column: Moving now and Most traded */
+.side{display:none}
+.rail h3{margin:0 0 6px;font:700 15px var(--sans);display:flex;justify-content:space-between;align-items:baseline}
+.rail h3 button{font-size:12.5px;color:var(--acc)}
+.rail p{margin:0 0 6px;font-size:12px;color:var(--muted)}
+.rr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.rr:last-child{border-bottom:0}
+.rr>i{font:600 12px var(--num);font-style:normal;color:var(--muted)}
+.rr>span{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+.rr>b{text-align:right;font:700 14px var(--num)}
+.rr>b small{display:block;font-size:11px;font-weight:600}
 
-/* ---- the tide board: the biggest question in each area, each on its own tall staff gauge ---- */
-.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(8px,1vw,14px);margin-top:clamp(22px,3vw,34px)}
-.post .focus{align-self:flex-start;font:650 12.5px var(--sans);color:var(--a);background:var(--ac);padding:3px 9px;border-radius:99px}
-.post .focus b{font-weight:700}
-.post{display:flex;flex-direction:column;gap:10px;text-decoration:none;min-width:0}
-.post .hd{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}.post .hd .dl{margin-top:2px}.post .hd>*{max-width:100%}
-.post .dl:empty{display:none}
-/* Each gauge's parts sit on shared rows across the board (CSS subgrid): label, gauge and its text, so every
-   gauge's text starts on the same line as the others (Parth, 27 Sep 2026). The move line stays inside the text block, straight under the subtitle, never on a shared row
-   (lining it up left gaps under short columns). Browsers without subgrid keep the stacked layout. */
-@supports (grid-template-rows:subgrid){
-  .board{row-gap:0}
-  .post{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:10px;padding-bottom:clamp(16px,2vw,24px)}
-}
-/* A long label (United States Grand Prix) wraps to a second line rather than being cut off; it sits at the foot of its
-   row, so one-line labels stay right above their gauges when a neighbour's label takes two. */
-.post .lbl{display:flex;align-items:center;align-self:end;gap:7px;min-width:0;font:700 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
-.post .lbl .ic{width:15px;height:15px;flex:none}
-.post .lbl span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
-.staff{position:relative;height:clamp(210px,19vw,280px);border-radius:24px;background:var(--ac);overflow:hidden;border:1px solid color-mix(in oklab,var(--a) 22%,transparent);transition:border-color .2s}
-.post:hover .staff{border-color:var(--a)}
-.staff .l{position:absolute;inset:0;padding:14px 16px;color:var(--a)}
-/* The scale: a tick every 10, a long one at 50, numbered at 25, 50 and 75, down the right-hand edge. */
-.staff .l::after{content:"";position:absolute;right:0;top:0;bottom:0;width:14px;background:repeating-linear-gradient(to top,currentColor 0 1px,transparent 1px 10%);opacity:.5;-webkit-mask:linear-gradient(to left,#000 0 7px,transparent 7px);mask:linear-gradient(to left,#000 0 7px,transparent 7px)}
-.staff .sc{position:absolute;right:11px;transform:translateY(50%);font:700 9.5px/1 var(--sans);opacity:.6}
-.post .who.ask{font-size:14.5px;line-height:1.28;font-weight:700}
-.staff b{position:absolute;left:12px;bottom:14px;font:700 clamp(40px,4.3vw,66px)/.8 var(--fig);font-variation-settings:"wdth" 75;letter-spacing:-.02em}
-.staff b small{font-size:.38em;font-weight:700;margin-left:2px;letter-spacing:0}
-.staff .wl{position:absolute;right:26px;bottom:calc(var(--pp) * 1%);transform:translateY(-3px);font:700 11px var(--sans);white-space:nowrap}
-.staff .wl.dn{transform:translateY(calc(100% + 4px))}
-.post .who{font:700 16px/1.15 var(--sans);color:var(--ink)}
-.post .q{font:500 12.5px/1.35 var(--sans);color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.post .dl{font:700 12.5px var(--sans)}
-/* Narrower screens: no sideways scrolling; four across on a tablet, two on a phone (the last one full width). */
-@media (max-width:1000px){.board{grid-template-columns:repeat(4,minmax(0,1fr))}.staff{height:210px}.staff b{font-size:54px}}
-@media (max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.board .post:last-child:nth-child(odd){grid-column:1/-1}.staff{height:170px}.staff b{font-size:48px}.staff .wl{display:none}}
+/* ---- tiles: a market's picture. Brand logos white on the brand's colour, like app icons; a flag fills its tile;
+   crests and anything without a colour sit on a light tile; with no mark at all, the subject's own icon. ---- */
+.tl{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#fbfbfc;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;color:var(--ink2)}
+.tl>svg,.tl>img,.tl>i{width:60%;height:60%;display:block}
+.tl>img{object-fit:contain}
+.tl>svg.lg-b{fill:currentColor}.tl>svg.lg-a [stroke]{stroke-width:3.4}
+.tl.br{box-shadow:none;background:var(--b);color:var(--f,#fff)}
+.tl.br>svg{width:56%;height:56%}
+.tl.fg{background:var(--sunk)}.tl.fg>img{width:100%;height:100%;object-fit:cover}
+.tl.ph>img{width:100%;height:100%;object-fit:cover}
+.tl.no{color:var(--muted);background:var(--sunk);box-shadow:none}.tl.no>svg{width:54%;height:54%}
+.tl>i.mm{background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+@media (min-width:1000px){.row .tl{width:42px;height:42px;border-radius:11px}}
 
-/* ---- headings ---- */
-.sh{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:clamp(44px,6vw,76px) 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.sh h2{margin:0;display:flex;align-items:baseline;gap:14px;font:italic 400 clamp(38px,4.6vw,60px)/.9 var(--display);letter-spacing:-.015em;color:var(--ink)}
-.sh h2 .ic{width:26px;height:26px;color:var(--a,var(--sea));align-self:center}
-.sh h2 .dev{--lift:.371em;font-size:.36em;margin:0 0 0 .1em;color:var(--marigold)}
-.sh p{margin:0;font:500 13.5px var(--sans);color:var(--muted)}
-.sh .fstar{font:400 .62em var(--sans);color:var(--a);align-self:center}
-.sub{display:flex;align-items:center;gap:9px;margin:26px 0 12px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a,var(--sea))}
-.sub .ic{width:16px;height:16px}
-.sub span{color:var(--muted);font-weight:550;letter-spacing:.02em;text-transform:none}
-
-/* ---- currents: what moved in a day, a strip from yesterday's level to today's ---- */
-.currents{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,290px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none;padding-bottom:6px;margin-inline:calc(-1 * var(--gut));padding-inline:var(--gut)}
-.currents::-webkit-scrollbar{display:none}
-.cur{scroll-snap-align:start;display:flex;flex-direction:column;gap:9px;padding:16px 18px 18px;border-radius:24px;background:var(--ac);border:0;text-decoration:none;transition:border-color .2s}
-.cur:hover{border-color:var(--a)}
-.cur .tg{display:flex;justify-content:space-between;gap:8px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
-.cur .tg span:last-child{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:600;font-size:12.5px}
-.cur .t{font:600 14.5px/1.3 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
-.cur .who{font:650 12.5px var(--sans);color:var(--ink2)}
-.cur .fr{display:flex;align-items:baseline;gap:8px;margin-top:auto}
-.cur .fr s{text-decoration:none;font:700 17px var(--sans);color:var(--muted)}
-.cur .fr .ar{font:600 16px var(--sans);color:var(--muted)}
-.cur .fr b{font:700 40px/.9 var(--fig);font-variation-settings:"wdth" 75;color:var(--a)}
-.cur .fr em{margin-left:auto;font:700 12.5px var(--sans);font-style:normal}
-.strip{position:relative;height:12px;border-radius:99px;background:var(--ac);overflow:hidden}
-.strip i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--a)}
-.strip u{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed var(--ink);opacity:.6}
-
-/* ---- filter ---- */
-.chips{position:fixed;left:0;right:0;top:0;z-index:12;transform:translateY(-105%);transition:transform .35s ease;background:color-mix(in oklab,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--glass-edge);margin-top:0}
-/* The top bar: pinned from the start. The small logo slides in once the masthead has scrolled away, so the name is
-   never on screen twice; on a phone it is the drop alone, leaving the room to the areas. */
-.chips .wrap{display:flex;align-items:center;gap:0;padding-block:9px}
-.chipset{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
-.chipset::-webkit-scrollbar{display:none}
-/* The row scrolls sideways when it does not fit: its edges fade so it is plain there is more. */
-.chipset{-webkit-mask:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 26px),transparent);mask:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 26px),transparent);padding-inline:6px 20px}
-.brand{display:flex;align-items:center;gap:8px;flex:none;text-decoration:none;color:var(--ink);max-width:0;opacity:0;overflow:hidden;margin-right:0;transition:max-width .35s ease,opacity .25s ease,margin-right .35s ease}
-.brand .mark{width:26px;height:26px;margin:0;flex:none}
-.brand span{font:italic 400 24px/1 var(--display);letter-spacing:-.01em;white-space:nowrap}
-.chips.on{transform:none}
-.chips.on .brand{max-width:180px;opacity:1;margin-right:16px}
-@media (max-width:600px){.brand span{display:none}.chips.on .brand{max-width:32px;margin-right:10px}}
-/* Marks beside names: brands take the text's colour (so they suit Day, Night and Retro), flags are round, monograms are
-   small badges in the subject's colour. Retro inks the flags like an old print. */
+/* marks beside names (outcomes, the table): the brand in the text colour, a round flag, a crest */
 .lg{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.17em;margin-right:.34em;flex:none}
 .mk{white-space:nowrap}
-.tk h3 .lg{width:1em;height:1em;vertical-align:-.14em;margin-right:.3em;opacity:.85}
-.lg-b{fill:currentColor}.lg-a [stroke]{stroke-width:3.4}.lbl .lg{margin-right:0}
-.lg-f{border-radius:50%;box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 14%,transparent)}
-.lg-c,.lg-cc{width:1.2em;height:1.2em;vertical-align:-.24em;object-fit:contain}img.lg-c{width:auto;max-width:3.2em}.lg-cc img{width:100%;height:100%;object-fit:contain;display:block}.lg-cc .dk{display:none}
-[data-theme=dark] .lg-cc .lt{display:none}[data-theme=dark] .lg-cc .dk{display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="retro"]) .lg-cc .lt{display:none}:root:not([data-theme="light"]):not([data-theme="retro"]) .lg-cc .dk{display:block}}
+.lg-b{fill:currentColor}.lg-a [stroke]{stroke-width:3.4}
+.lg-f{border-radius:50%;box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 14%,transparent);object-fit:cover}
+.lg-c{width:auto;max-width:3.2em;height:1.2em;vertical-align:-.24em;object-fit:contain}
 .lg-m{background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-@supports not ((mask-image:none) or (-webkit-mask-image:none)){.lg-m{display:none}}
-.lg-p{width:1.36em;height:1.36em;vertical-align:-.34em;border-radius:50%;object-fit:cover;object-position:50% 20%;background:color-mix(in oklab,currentColor 13%,transparent)}
-[data-theme=retro] .lg-f,[data-theme=retro] .lg-c,[data-theme=retro] .lg-cc{filter:grayscale(.55) sepia(.35)}[data-theme=retro] .lg-p{filter:grayscale(1) sepia(.3) contrast(1.05)}
-.added{color:var(--muted);font-weight:500;white-space:nowrap}.added .nw{display:inline-block;margin-right:.45em;padding:.08em .5em .1em;border-radius:99px;font:700 .78em/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:oklch(.42 .12 70);background:color-mix(in oklab,var(--marigold,oklch(.8 .15 80)) 26%,transparent);vertical-align:.08em}
-[data-theme=dark] .added .nw{color:oklch(.88 .12 85)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="retro"]) .added .nw{color:oklch(.88 .12 85)}}
-.nlt{display:inline-block;margin:0 .45em;padding:.08em .5em .1em;border-radius:99px;font:700 .72em/1.35 var(--sans);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:var(--ink2);background:none;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ink2) 45%,transparent);vertical-align:.18em}
-.tk .ft .nlt,.mini .nlt,.wr .nlt{margin-left:0}.post .nlr{line-height:1}.post .nlr .nlt{margin:0}.wr .nlt{margin-right:.45em;padding-left:0;background:none}
-[data-theme=retro] .nlt{border-radius:2px;background:none;box-shadow:inset 0 0 0 1px currentColor}
-[data-theme=retro] .added .nw{border-radius:2px;background:none;box-shadow:inset 0 0 0 1px currentColor;color:var(--ink)}
-.tk .ft .added{margin-left:auto}.cur .cad{font-size:12.5px;margin:-2px 0 4px}
-.chip{flex:none;border:0;background:var(--ac,var(--card));border-radius:999px;padding:8px 15px;font:650 13.5px var(--sans);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.chip .ic{width:17px;height:17px;color:var(--a,var(--sea))}
-.chip[aria-pressed="true"]{background:var(--a,var(--ink));border-color:var(--a,var(--ink));color:var(--card)}
-.chip[aria-pressed="true"] .ic{color:inherit}
+.lg-p{width:1.36em;height:1.36em;vertical-align:-.34em;border-radius:50%;object-fit:cover}
 
-/* ---- tickets: a gauge filled to the favourite's chance, which it names; the field on the right ---- */
-.area{scroll-margin-top:64px}
-/* ---- sections as pages: each is a band of its own, tinted in its colour and ruled off from the next, so the page
-   reads as sections of a site rather than one long sheet. The top bar names the section you are in (see spy). ---- */
-.panel{scroll-margin-top:58px;padding-bottom:clamp(30px,4vw,56px);border-top:1px solid color-mix(in oklab,var(--a,var(--sea)) 28%,var(--line));
-  background:linear-gradient(to bottom,color-mix(in oklab,var(--a,var(--sea)) 7%,var(--bg)),var(--bg) min(420px,60vh))}
-.panel>.sh:first-child{margin-top:clamp(26px,3.4vw,44px)}
-main>.panel:last-of-type{margin-bottom:0}
-[data-theme=retro] .panel{background:var(--bg);border-top:3px double var(--ink)}
-.chip.here{box-shadow:inset 0 0 0 1.5px var(--a,var(--ink));color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}.grid+.grid{margin-top:14px}
-.tk{display:grid;grid-template-columns:120px minmax(0,1fr);background:var(--ac);border:1px solid color-mix(in oklab,var(--a) 20%,transparent);border-radius:24px;overflow:hidden;min-width:0;transition:border-color .2s,box-shadow .2s}
-.tk:hover{border-color:color-mix(in oklab,var(--a) 60%,transparent);box-shadow:var(--shadow)}
-.gauge{position:relative;display:block;text-decoration:none;background:color-mix(in oklab,var(--a) 15%,var(--card));border-right:2px dashed color-mix(in oklab,var(--a) 35%,transparent);min-height:132px;overflow:hidden}
-.gauge .g{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:12px 14px}
+/* ---- small week lines ---- */
+.spark{display:block;justify-self:end;overflow:visible}
+.spark .sl{stroke:var(--ink2);stroke-width:1.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.spark .sd{fill:var(--ink2)}
+/* Little lines stay in ink: on a market page each contender has its own colour, and green/red is kept for the
+   "today" numbers, so no colour ever means two things. */
+.spark.none line{stroke:var(--muted);stroke-dasharray:2 3;opacity:.4}
 
-.gauge .g::after{content:"";position:absolute;right:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(to top,currentColor 0 1px,transparent 1px 25%);opacity:.45}
-.gauge b{font:700 46px/.88 var(--fig);font-variation-settings:"wdth" 75;letter-spacing:-.015em}
-.gauge b small{font-size:.44em;font-weight:700;margin-left:1px;letter-spacing:0}
-.gauge span{font:600 13.5px/1.22 var(--sans);overflow-wrap:break-word;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.gauge span>.lg{display:table!important;margin:0 0 .3em}.gauge span:has(>.lg){-webkit-line-clamp:4}
-/* The name never crosses the waterline, only the number does: from 50% it sits at the foot under water, below 50%
-   at the head, dry (three lines at most, so it clears the water either way). */
-.gauge.lo .g{justify-content:space-between}
-.gauge.lo .g span{order:-1}
-.gauge .gw{position:absolute;inset:0;display:block;font-style:normal;color:var(--a)}
+/* ---- phone tab bar and search ---- */
+.bn{position:fixed;inset:auto 0 0;z-index:45;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.bn button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.bn button[aria-pressed=true]{color:var(--ink)}
+.bn svg{width:22px;height:22px}
+main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.so{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:24px}
+.so-h{display:flex;gap:12px;align-items:center}
+.so .srch{max-width:none}
+.so-x{font-weight:700;color:var(--acc)}
+.so .grp{margin-top:12px}
+.so p{color:var(--muted)}
+@media (max-width:899px){.tb .srch,.rd .txt{display:none}.tb-r1{gap:12px}}
+@media (min-width:900px){.bn{display:none}main{padding-bottom:40px}}
 
-/* On the small gauge yesterday's level is a notch on the scale edge, so it never crosses the name. */
-.gauge .was{left:auto;width:18px;border-top-width:2px;border-top-style:solid;opacity:.9}
-.tk .bd{padding:14px 18px 15px;min-width:0;display:flex;flex-direction:column;gap:10px}
-.tk .meta{display:flex;justify-content:space-between;gap:10px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a)}
-.tk .meta>span:first-child{white-space:nowrap;flex:none}
-.tk h3 .star{font:400 .8em var(--sans);margin-right:.35em;vertical-align:.08em;color:var(--a)}.tk.big h3 .star{font-size:.5em;vertical-align:.4em}
-.tk .meta>span:last-child{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.tk h3{margin:0;font:700 18px/1.24 var(--sans);text-wrap:balance}
-.tk h3 a{text-decoration:none}.tk h3 a:hover{text-decoration:underline;text-decoration-color:var(--a);text-underline-offset:3px}
-.seg{display:flex;gap:3px;height:11px;border-radius:99px;overflow:hidden}
-.seg i{display:block;height:100%;border-radius:99px;min-width:3px}
-.seg .s0{background:var(--a)}.seg .s1{background:var(--a2)}.seg .s2{background:var(--a3)}.seg .s9{background:color-mix(in oklab,var(--muted) 28%,var(--card))}
-.key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:3px 14px;font:500 13.5px/1.35 var(--sans);color:var(--ink2)}
-.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-.key b{font-weight:700;color:var(--ink);margin-left:4px}
-.key .s1{background:var(--a2)}.key .s2{background:var(--a3)}.key .s9{background:color-mix(in oklab,var(--muted) 28%,var(--card))}
-.tk .ft{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font:700 12.5px/1.35 var(--sans);color:var(--muted)}
-.d{font-style:normal;font-weight:700}
-.ex{display:none}.ex .lg{margin:0;vertical-align:-.15em}
-@media (max-width:600px){.ex{display:inline}.ex+.sn{display:none}.mini .q small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}.d.up{color:var(--up)}.d.dn{color:var(--down)}
-.also a{text-decoration:none;color:inherit;border-bottom:1px dotted currentColor;font-weight:600}
-.pl{font:700 9.5px/1 var(--sans);letter-spacing:.1em;padding:3px 6px;border:2px double var(--a);border-radius:5px;transform:rotate(-3deg);display:inline-block;color:var(--a)}
-@media (min-width:900px){
-  .tk.big{grid-column:1/-1;grid-template-columns:220px minmax(0,1fr)}
-  .tk.big .gauge{min-height:190px}.tk.big .g{padding:20px 24px}
-  .tk.big .gauge b{font-size:92px}.tk.big .gauge span{font-size:16px}
-  .tk.big .bd{padding:22px 30px;justify-content:center;gap:12px}
-  .tk.big h3{font:italic 400 clamp(30px,3vw,42px)/1.05 var(--display);letter-spacing:-.01em}
-  .tk.big .seg{height:15px}.tk.big .key{font-size:14.5px}
+/* notices: the last good reading, the markets not reachable */
+.notice{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#fbf0dc;color:#6b4708;font-size:13px;border:1px solid #efd9ae}
+
+/* ---- the chart ---- */
+.chart{display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart .g{stroke:var(--line);stroke-dasharray:2 4}
+.chart .yl,.chart .xl{fill:var(--muted);font:500 11px var(--sans);font-variant-numeric:tabular-nums}
+.chart .st{fill:var(--ink);font:600 11.5px var(--sans)}
+.chart .ln{stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.chart .sv{stroke:var(--muted);stroke-width:1}
+.chart .sp{stroke:var(--card);stroke-width:2}
+.c1{stroke:var(--c1);fill:var(--c1)}.c2{stroke:var(--c2);fill:var(--c2)}.c3{stroke:var(--c3);fill:var(--c3)}.c4{stroke:var(--c4);fill:var(--c4)}
+.ln.c1,.ln.c2,.ln.c3,.ln.c4{fill:none}
+.nochart{display:grid;place-items:center;min-height:200px;padding:24px 12px;color:var(--muted);text-align:center}
+
+/* ---- a market's page ---- */
+.dp{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.dt{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.dt-crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);height:48px;grid-column:1/-1;min-width:0}
+.dt-crumb a{font-weight:600;white-space:nowrap}.dt-crumb a:hover{color:var(--ink)}
+.dt-back{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--ink);margin-right:4px;flex:none}
+.dt-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;align-content:start}
+.dt-head{display:flex;align-items:center;gap:12px}
+.dt-head .tl{width:52px;height:52px;border-radius:14px}
+.dt-head h1{margin:0;font:700 22px/1.2 var(--sans);letter-spacing:-.02em;text-wrap:balance}
+.dt-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.dt-meta .mv{font-weight:600}
+.dt-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--ink2)}
+.dt-legend span{display:flex;align-items:center;gap:6px}
+.dt-legend b{font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.dt-legend.one b{font-size:30px;letter-spacing:-.04em}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.sw.c1{background:var(--c1)}.sw.c2{background:var(--c2)}.sw.c3{background:var(--c3)}.sw.c4{background:var(--c4)}
+.dt-chart{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 4px 2px 10px;min-height:224px}
+.dt-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dt-when{font-size:12.5px;color:var(--muted)}
+.dt-rng{display:flex;gap:2px}
+.dt-rng button{padding:5px 10px;border-radius:7px;font:600 12.5px var(--sans);color:var(--muted)}
+.dt-rng button[aria-pressed=true]{background:var(--sunk);color:var(--ink)}
+.dt-tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.dt-th,.dt-or{display:grid;grid-template-columns:minmax(0,1fr) 56px 64px;gap:10px;align-items:center;padding:0 14px}
+.dt-th{height:36px;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.dt-th span:not(:first-child){text-align:right}
+.dt-or{min-height:50px;border-bottom:1px solid var(--line2)}
+.dt-or:last-child{border-bottom:0}
+.dt-on{display:flex;align-items:center;gap:9px;font-weight:600;min-width:0}
+.dt-on>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.dt-or .chg{justify-self:end}
+.dt-op{text-align:right;font:700 17px var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.dt-more{display:none}
+.dt-showmore{width:100%;padding:12px;font-weight:600;color:var(--acc);border-top:1px solid var(--line2)}
+.dt-src{font-size:13px;color:var(--ink2);line-height:1.6}
+.dt-src a{color:var(--acc);font-weight:600}
+.dt-side{display:grid;gap:2px;align-content:start;margin-top:22px}
+.dt-side h3{margin:0 0 8px;font:700 15px var(--sans)}
+.dt-rel{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:10px}
+.dt-rel:hover{background:var(--card)}
+.dt-rel .tl{width:32px;height:32px;border-radius:8px}
+.dt-rel>span:not(.tl){font-size:13.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dt-rel b{font:700 14px var(--num);font-variant-numeric:tabular-nums}
+
+/* ---- footer ---- */
+.foot{margin-top:40px;border-top:1px solid var(--line);padding-top:24px;display:grid;gap:18px;color:var(--ink2);font-size:13px}
+.how summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--ink)}
+.how ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;max-width:820px;line-height:1.55}
+.colo{display:grid;gap:6px;justify-items:start}
+.colo .tag{font-weight:700;font-size:15px;color:var(--ink)}
+.colo p{margin:0}
+.colo a{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.colo .aside{color:var(--muted)}
+.colo .claude{white-space:nowrap}.colo .claude .ic{vertical-align:-.12em;margin-right:.2em}
+.colo .claude:hover{color:#d97757}
+.social{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.social a{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--card)}
+.social a.ig{color:#fff;border:0;background:linear-gradient(45deg,#f09433,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888)}
+.social a small{font-weight:500;opacity:.85}
+
+@media (min-width:1000px){
+  .home{grid-template-columns:minmax(0,1fr) 340px}
+  .side{display:grid;gap:26px;align-content:start;margin-top:56px;position:sticky;top:116px;max-height:calc(100vh - 130px);overflow:auto;scrollbar-width:none}
+  .row{grid-template-columns:42px minmax(0,1fr) 84px 72px;padding:11px 18px}
+  .dt{grid-template-columns:minmax(0,1fr) 340px;max-width:1640px;margin:0 auto}
+  .dt-head h1{font-size:28px}.dt-head .tl{width:64px;height:64px}
+  .dt-side{margin-top:0;position:sticky;top:16px}
 }
-@media (max-width:600px){.tk{grid-template-columns:100px minmax(0,1fr)}.gauge .g{padding:10px 11px}.gauge b{font-size:38px}.tk h3{font-size:16px}.tk .bd{padding:12px 14px}}
-
-/* ---- a subject's further markets: one line each, filled like water to the favourite's chance ---- */
-.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:8px 14px;margin-top:12px}
-.mini{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;padding:11px 16px;border-radius:14px;text-decoration:none;border:1px solid color-mix(in oklab,var(--a) 18%,var(--line));background:linear-gradient(to right,var(--ac) calc(var(--pv) * 1%),var(--card) calc(var(--pv) * 1%))}
-.mini:hover{border-color:var(--a)}
-.mini b{font:700 22px/1 var(--fig);font-variation-settings:"wdth" 75;color:var(--a)}
-.mini .q{font:600 13.5px/1.3 var(--sans);min-width:0}
-.mini .q small{display:block;font:500 12.5px var(--sans);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* ---- coming up: each sport's next matches ---- */
-.next{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px;margin-bottom:14px}
-.fx{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:24px;background:var(--card);border:1px solid color-mix(in oklab,var(--a) 22%,var(--line));text-decoration:none;transition:border-color .2s}
-.fx:hover{border-color:var(--a)}
-.fx .when{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;font:700 12.5px var(--sans);color:var(--muted)}
-.fx .when b{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--a);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
-.fx .vs{font:700 17px/1.2 var(--sans);}
-.fx .vs .star{font:400 .8em var(--sans);margin-right:.35em;color:var(--a)}
-.fx .vs em{font:italic 400 17px var(--display);color:var(--muted);margin:0 6px}
-.fx .three{display:flex;gap:3px;height:9px}
-.fx .three i{border-radius:99px;min-width:3px;display:block}
-.fx .three .h{background:var(--a)}.fx .three .x{background:color-mix(in oklab,var(--muted) 28%,var(--card))}.fx .three .w{background:var(--a2)}
-.fx .odds{display:flex;justify-content:space-between;gap:6px;font:500 12.5px var(--sans);color:var(--ink2)}
-.fx .odds b{color:var(--ink);font-weight:700}
-
-/* ---- the world: each row filled like water to its chance ---- */
-.world{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:8px 18px}
-.wr{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-radius:14px;text-decoration:none;background:linear-gradient(to right,var(--ac) calc(var(--pv) * 1%),var(--card) calc(var(--pv) * 1%));border:1px solid var(--line);overflow:hidden}
-.wr:hover{border-color:var(--a)}
-.wr .n{font:italic 400 32px/1 var(--display);color:var(--a)}
-.wr .q{font:600 15px/1.3 var(--sans)}
-.wr .q small{display:block;font:500 12.5px var(--sans);color:var(--muted);margin-top:3px}
-.wr .p{text-align:right;font:700 26px/1 var(--fig);font-variation-settings:"wdth" 75;color:var(--a)}
-.wr .p small{display:block;font:600 12.5px var(--sans);color:var(--muted);max-width:18ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
-/* Words under a big number (the leader's name, a move) are reading text: none of the number's tight spacing or
-   narrow width, in any look (Retro squeezed "No change" into "Nochange"). */
-:is(.wr .p small,.pv .it b em){letter-spacing:0;font-variation-settings:normal}
-
-/* ---- how it picks ---- */
-details.how{margin-top:60px;border-top:1.5px solid var(--ink);padding-top:18px}
-details.how summary{cursor:pointer;font:600 15px var(--sans);list-style:none;display:flex;align-items:center;gap:10px}
-details.how summary::-webkit-details-marker{display:none}
-details.how summary::before{content:"+";width:24px;height:24px;border-radius:50%;background:var(--foam);color:var(--sea);display:grid;place-items:center;font-weight:700}
-details.how[open] summary::before{content:"–"}
-details.how ol{margin:14px 0 0;padding-left:20px;max-width:76ch;color:var(--ink2);font:400 14.5px/1.6 var(--sans)}
-details.how li{margin:0 0 8px}
-.note{margin:28px auto calc(40px + env(safe-area-inset-bottom,0px));font:400 13.5px/1.55 var(--sans);color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px}
-.note p{margin:0;max-width:72ch}
-/* ---- colophon: who made it, where from, and where to find him ---- */
-.colophon{margin-top:10px;padding-block:44px calc(44px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:linear-gradient(var(--bg2),var(--bg2))}
-.colophon .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
-.colophon .mark.sm{width:40px;margin:0 0 4px}
-.colophon .made{margin:0;font:600 17px/1.4 var(--sans);color:var(--ink)}
-.colophon .made a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
-.colophon .made a:hover{border-color:currentColor}
-/* The aside: a quiet wink, the Claude mark at text size in the muted colour, warming to Claude's orange on hover. */
-.colophon .aside{margin:-4px 0 2px;font:italic 400 14.5px/1.4 var(--sans);color:var(--muted)}
-.colophon .claude{display:inline-flex;align-items:center;gap:4px;margin-left:.3em;font-style:normal;font-weight:600;color:var(--ink2);white-space:nowrap}
-.colophon .claude .ic{width:14px;height:14px;color:var(--muted);transition:color .25s,transform .4s}
-.colophon .aside:hover .claude .ic{color:#d97757;transform:rotate(-18deg)}
-.colophon .src{margin:0;font:400 13.5px/1.5 var(--sans);color:var(--muted);max-width:52ch}
-.colophon .built{margin:0;font:400 12.5px/1.5 var(--sans);color:var(--muted)}
-.colophon .built a{color:var(--ink2);text-decoration:none;border-bottom:1px solid var(--line)}
-.colophon .built a:hover{border-color:currentColor}
-.social{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
-.social a{display:inline-flex;align-items:center;gap:9px;border-radius:999px;text-decoration:none;font:700 14.5px var(--sans);transition:transform .15s,box-shadow .2s}
-.social a:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
-.social .ic{width:19px;height:19px}
-/* Instagram leads: filled, in Instagram's own warm gradient; LinkedIn follows, quieter. */
-.social .ig{padding:11px 20px 11px 16px;color:#fff;background:linear-gradient(115deg,#f58529,#dd2a7b 45%,#8134af 75%,#515bd4)}
-.social .ig small{font:500 12.5px var(--sans);opacity:.85}
-.social .li{padding:10px 18px 10px 15px;color:var(--ink);background:var(--card);border:1px solid var(--line)}
-.social .li .ic{color:#0a66c2}
-.sk{height:120px;border-radius:24px;background:linear-gradient(100deg,var(--card) 40%,var(--line2) 50%,var(--card) 60%) 0 0/300% 100%;animation:sh 1.3s linear infinite}
-@keyframes sh{to{background-position:-150% 0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-
-/* ---- poster: the tide board and the day on one screen, for a monitor or a spare display ---- */
-.pv{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:clamp(14px,2.2vw,30px);overflow:hidden}
-.pv .sheet{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 30px}
-.pv .ph{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px;padding-bottom:14px;border-bottom:1.5px solid var(--ink)}
-.pv .ph .mark{width:50px;margin-bottom:.3em}
-.pv .ph h1{margin:0;font:italic 400 76px/.85 var(--display);letter-spacing:-.02em;display:flex;align-items:baseline;gap:0 .16em}
-.pv .ph .reading{margin-left:auto}
-.pv .board{grid-column:1/-1;margin-top:4px}
-.pv .staff{height:250px}
-.pv .col{display:flex;flex-direction:column;gap:2px;min-width:0}
-.pv h3{margin:0 0 6px;display:flex;align-items:center;gap:8px;font:700 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--a,var(--sea))}
-.pv h3 .ic{width:17px;height:17px}
-.pv .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.pv .it span{font:600 14.5px/1.3 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv .it small{grid-column:1;font:500 12.5px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pv .it b{grid-row:span 2;grid-column:2;text-align:right;font:700 26px/1 var(--fig);font-variation-settings:"wdth" 75;color:var(--a,var(--ink))}
-.pv .it b em{display:block;font:700 12.5px var(--sans);font-style:normal;margin-top:3px}
-.pv .x{position:fixed;top:12px;right:12px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font:600 13.5px var(--sans);cursor:pointer}
-@media (max-width:900px){.pv{place-items:start center;overflow:auto}.pv .sheet{grid-template-columns:minmax(0,1fr);min-width:0}.pv .ph{flex-wrap:wrap;padding-right:64px}.pv .ph h1{font-size:52px}.pv .ph .reading{margin-left:0;justify-items:start;text-align:left}.pv .ph .reading .src{justify-content:flex-start}}
-/* A monitor on its side: the poster's three lists stack under the board, filling the tall screen. */
-@media (min-width:901px) and (orientation:portrait){.pv .sheet{grid-template-columns:minmax(0,1fr)}.pv .staff{height:320px}}
+/* Wide screens: the subjects sit side by side, so the page uses its width instead of leaving margins. */
+@media (min-width:1500px){.cols{grid-template-columns:repeat(auto-fill,minmax(560px,1fr))}.home{grid-template-columns:minmax(0,1fr) 380px}}
+/* A big monitor (2560 and up) draws everything a quarter larger, so it reads from a desk's distance. Browsers without
+   zoom simply show it at normal size. */
+@media (min-width:2300px){body{zoom:1.25}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<nav class="chips" id="topbar" aria-label="Andaaza and its areas"><div class="wrap"><a class="brand" href="#" aria-label="Andaaza, back to the top"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="dm4"><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></clipPath></defs><g clip-path="url(#dm4)"><path class="w" d="M-32 35q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V64H-32z"/></g><path class="o" d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></svg><span>Andaaza</span></a><div class="chipset" id="chips"></div><div class="ctl"><button class="js-poster" type="button">Poster</button><button class="js-theme" type="button">Night</button></div></div></nav>
-<header class="wrap" id="top">
-  <div class="mast">
-    <svg class="iso" id="iso" aria-hidden="true" preserveAspectRatio="none"></svg>
-    <div>
-      <div class="name">
-        
-        <h1><svg class="mark lead" viewBox="0 0 64 64" role="img" aria-label="Andaaza: a drop of water, filled to its level"><defs><clipPath id="dm1"><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></clipPath></defs><g clip-path="url(#dm1)"><path class="w" d="M-32 35q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V64H-32z"/></g><path class="o" d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></svg>Andaaza<span class="dev" lang="hi"><i>अंदाज़ा</i></span></h1>
-      </div>
-      <!-- The name is the headword: its dictionary line follows it, so each script says the word once. -->
-      <p class="dict" lang="en"><button class="say" id="say" type="button" aria-label="Hear how andaaza is said" hidden></button><span class="ipa">/ən·daː·zaː/</span><span class="pos">noun · Hindi, Urdu</span><span class="ur" lang="ur" dir="rtl">اندازہ</span><span class="def">an estimate, a guess, a rough calculation.</span></p>
-      <p class="hero">Watch the world change its mind.</p>
-    </div>
-    <div class="reading" id="reading"><span>Reading the markets…</span></div>
-    <div class="ctl" role="group" aria-label="View"><button class="js-poster" type="button">Poster</button><button class="js-theme" type="button">Night</button></div>
-  </div>
-  <div class="board" id="board"><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div><div class="sk" style="height:300px"></div></div>
-</header>
-<main>
-  <section class="wrap panel" id="movesec" data-a="moves" aria-labelledby="mh"><div class="sh"><h2 id="mh"><span class="ico" data-i="a:moves"></span>Currents</h2><p>Moves of four points or more in a day, on prices traders agree on</p></div><div class="currents" id="moves"></div></section>
-  <section class="wrap panel" id="favsec" data-a="fav" aria-labelledby="fh" hidden><div class="sh"><h2 id="fh"><span class="fstar" aria-hidden="true">★</span>Favourites</h2><p>Your must-haves (★) and everyone you follow, from every subject</p></div><div id="favs"></div></section>
-  <section class="wrap panel" aria-labelledby="wh" id="worldsec" data-a="flow" hidden><div class="sh"><h2 id="wh"><span class="ico" data-i="a:globe"></span>Where the money is</h2><p>The most-bet questions anywhere, last 24 hours</p></div><div class="world" id="world"></div></section>
-  <div id="areas" style="scroll-margin-top:64px"></div>
-  <div class="wrap" id="howsec">
+<header class="tb"><div class="wrap gut"><div class="tb-r1">
+  <a class="logo" href="#" data-cat="trending" aria-label="Andaaza, home"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="dropc"><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></clipPath></defs><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path clip-path="url(#dropc)" d="M0 35q8-5 16 0t16 0 16 0 16 0V64H0z" fill="currentColor"/></svg>Andaaza<span class="seal" lang="hi">अंदाज़ा</span></a>
+  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq" type="search" placeholder="Search markets, people, teams" aria-label="Search markets" autocomplete="off"><kbd>/</kbd></label>
+  <span class="rd" id="rd"><span class="dot wait"></span><span class="txt">Reading the markets…</span></span>
+</div><nav class="cats" id="cats" aria-label="Categories"></nav></div></header>
+<main class="wrap gut">
+  <div id="note"></div>
+  <div class="home"><div class="list" id="list"><div class="sec-h"><h2>Trending</h2></div><div class="grp"><p class="empty">Reading the markets…</p></div></div><aside class="side" id="side" aria-label="Moving now and most traded"></aside></div>
+  <footer class="foot">
     <details class="how"><summary>How this works</summary><ol>
-      <li><b>The water level.</b> A market's price is what traders pay for "yes", so it reads as the chance they give it. Andaaza draws it as water: the higher the water, the surer the money. The dashed mark is where it stood a day ago.</li>
-      <li><b>Read.</b> The four hundred busiest questions on Polymarket plus the busiest in each of your subjects' own Polymarket tags (F1, football, AI and so on, so a race or a model ranking turns up even when it is not big worldwide), every open event on Kalshi, and Manifold's busiest play-money questions. The last reading is saved and shown at once, so the page opens in a moment; a new reading is taken in the background every fifteen minutes or so, and the page picks it up by itself at the time shown at the top.</li>
-      <li><b>Clear the noise.</b> Questions that are all but settled (above 98.5% or below 1.5%, or 95% on a question past the date it was due to be settled, like a race that has finished), markets with under $2,000 traded in a day ($500 for F1 and NBA, which have fewer markets), side bets (tosses, sets, handicaps, pole, podium, fastest lap) and price ladders go. So do your standing exclusions: US domestic politics, the Fed, American football, baseball, hockey and college sport, weather, and post or view counts.</li>
-      <li><b>Sort.</b> Each question goes to the first of your subjects whose words it contains: Formula 1, football, cricket, tennis, NBA, AI and tech, money, India, world, Bollywood and film, series and streaming, celebrities. A single match never takes a card: it goes under its sport's Coming up when it starts within a week and involves someone you follow or a team or player the subject counts as notable. When a recurring question is settled (the best AI model at the end of September), the next round (end of October) takes its place.</li>
-      <li><b>Merge.</b> The same question on two sites becomes one card, the busier site leading and the other shown beside it.</li>
-      <li><b>Rank.</b> Within a subject, anything about the Warriors, Real Madrid, Verstappen, Alcaraz, Djokovic or India comes first, then the rest by money traded today. The tide board is the busiest question in each area. Currents are the real-money questions in your subjects that moved four points or more in a day on a price the market agrees on (a spread of four points or less between buyers and sellers); weekly and monthly rankings, which reset each round, are left out. Miscellaneous is the busiest of everything that fits nowhere else.</li>
+      <li><b>A price is a chance.</b> A market's price is what traders pay for "yes", so 62% means the money gives it a 62% chance. The small line beside each market is its last week; open a market for its whole history.</li>
+      <li><b>Read every quarter hour.</b> The busiest questions on Polymarket (plus the busiest in each subject's own tags), every relevant event on Kalshi, and Manifold's busiest play-money questions. The last reading opens at once; a new one is read in the background at :00, :15, :30 and :45 IST.</li>
+      <li><b>Noise cleared.</b> Questions all but settled (above 98.5% or below 1.5%), markets with little traded today, side bets and price ladders go, as do US domestic politics, crypto, American sports and women's sport. US questions that move the world stay: the presidential winner, Fed rate decisions, tariffs, oil.</li>
+      <li><b>Sorted and merged.</b> Each question goes to its subject. The same question on two sites becomes one market, the busier site leading ("also Kalshi 61%"). Within a subject, must-haves (★) come first, then anyone followed, then the rest by money traded.</li>
+      <li><b>Moving</b> lists moves of four points or more in a day on prices traders agree on (buyers and sellers within four points). <b>Most traded</b> is the money traded today, not over a market's life.</li>
+      <li><b>New</b> marks a market first shown here in the past two days; "Added" says when it first appeared on Andaaza. <b>New leader</b> means whoever led a day ago no longer does.</li>
     </ol></details>
-    <div class="note"><p>A price is what traders pay for "yes", read as the chance they give it: the water level. The dashed line is where it stood a day ago. Polymarket and Kalshi are real money; Manifold is play money and says so.</p></div>
-  </div>
-</main>
-<footer class="colophon">
-  <div class="wrap">
-    <svg class="mark sm" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="dm3"><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></clipPath></defs><g clip-path="url(#dm3)"><path class="w" d="M-32 35q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V64H-32z"/></g><path class="o" d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></svg>
-    <p class="made"><a href="https://madewithloveinindia.org" target="_blank" rel="noopener">Made with <span aria-label="Love" style="color: #f43f5e">&hearts;</span> in India</a></p>
-    <p class="aside">Ideas by Parth. Typing by <span class="claude"><span class="ico" data-i="s:claude"></span>Claude</span>. Complaints to Parth.</p>
-    <p class="src">Prices from Polymarket, Kalshi and Manifold. Andaaza reads them; it takes no bets. <a href="/credits">Credits</a></p>
-    <p class="built">Built by <a href="https://bhatia.page/projects/andaaza" target="_blank" rel="noopener">Parth Bhatia</a></p>
-    <div class="social">
-      <a class="ig" href="https://www.instagram.com/bearded.bhatia/" target="_blank" rel="noopener" aria-label="Parth Bhatia on Instagram"><span class="ico" data-i="s:instagram"></span>Follow on Instagram<small>@bearded.bhatia</small></a>
-      <a class="li" href="https://www.linkedin.com/in/connectwithparth/" target="_blank" rel="noopener" aria-label="Parth Bhatia on LinkedIn"><span class="ico" data-i="s:linkedin"></span>LinkedIn</a>
+    <div class="colo">
+      <p class="tag">Watch the world change its mind.</p>
+      <p><a href="https://madewithloveinindia.org" target="_blank" rel="noopener">Made with <span aria-label="love" style="color:#f43f5e">&hearts;</span> in India</a></p>
+      <p class="aside">Ideas by Parth. Typing by <span class="claude"><span class="ico" data-i="s:claude"></span>Claude</span>. Complaints to Parth.</p>
+      <p>Prices from Polymarket, Kalshi and Manifold. Andaaza reads them; it takes no bets. <a href="/credits">Credits</a></p>
+      <p>Built by <a href="https://bhatia.page/projects/andaaza" target="_blank" rel="noopener">Parth Bhatia</a></p>
+      <div class="social">
+        <a class="ig" href="https://www.instagram.com/bearded.bhatia/" target="_blank" rel="noopener" aria-label="Parth Bhatia on Instagram"><span class="ico" data-i="s:instagram"></span>Follow on Instagram<small>@bearded.bhatia</small></a>
+        <a href="https://www.linkedin.com/in/connectwithparth/" target="_blank" rel="noopener" aria-label="Parth Bhatia on LinkedIn"><span class="ico" data-i="s:linkedin"></span>LinkedIn</a>
+      </div>
     </div>
-  </div>
-</footer>
-<div class="pv" id="pv" hidden></div>
+  </footer>
+</main>
+<nav class="bn" id="bn" aria-label="Sections"></nav>
+<section class="so gut" id="so" hidden aria-label="Search"><div class="so-h"><label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="sq2" type="search" placeholder="Search markets, people, teams" aria-label="Search markets" autocomplete="off"></label><button class="so-x" id="sox">Cancel</button></div><div id="sr"></div></section>
+<section class="dp gut" id="dp" hidden></section>
 <script>
 (() => {
 // ICONS:BEGIN (generated by scripts/icons.mjs from Iconify: Material Symbols, Simple Icons; do not edit by hand)
 const ICONS = {};
 { const B = [["0 0 24 24","<path fill=\"currentColor\" d=\"m21 9-6-6 .4-.4q.5-.6 1.4-.6t1.4.6l3.2 3.2q.6.6.6 1.4t-.6 1.4zM8.7 21.4q-.6.6-1.5.6t-1.4-.6l-3.2-3.2q-.6-.6-.6-1.4t.6-1.5L3 15l6 6zm3.6-.7q-.3.3-.7.3t-.7-.3l-7.6-7.6q-.3-.3-.3-.7t.3-.7l1.4-1.4q.3-.3.7-.3t.7.3l1.6 1.6L12 7.7l-1.6-1.6q-.3-.3-.3-.7t.3-.7l1.4-1.4q.3-.3.7-.3t.8.3l7.5 7.6q.3.2.3.7t-.3.7l-1.4 1.4q-.3.3-.7.3t-.7-.3l-1.6-1.6-4.1 4.2 1.5 1.5q.3.3.3.8t-.3.7z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M9 14v-4q0-.4.3-.7T10 9h4q.4 0 .7.3t.3.7v4q0 .4-.3.7t-.7.3h-4q-.4 0-.7-.3T9 14m0 6v-1H7q-.8 0-1.4-.6T5 17v-2H4q-.4 0-.7-.3T3 14t.3-.7.7-.3h1v-2H4q-.4 0-.7-.3T3 10t.3-.7T4 9h1V7q0-.8.6-1.4T7 5h2V4q0-.4.3-.7T10 3t.7.3.3.7v1h2V4q0-.4.3-.7T14 3t.7.3.3.7v1h2q.8 0 1.4.6T19 7v2h1q.4 0 .7.3t.3.7-.3.7-.7.3h-1v2h1q.4 0 .7.3t.3.7-.3.7-.7.3h-1v2q0 .8-.6 1.4T17 19h-2v1q0 .4-.3.7t-.7.3-.7-.3-.3-.7v-1h-2v1q0 .4-.3.7t-.7.3-.7-.3T9 20m8-3V7H7v10z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M3 20q-.8 0-1.4-.6T1 18V8q0-.4.3-.7T2 7t.7.3.3.7v10h16q.4 0 .7.3t.3.7-.3.7-.7.3zm4-4q-.8 0-1.4-.6T5 14V6q0-.8.6-1.4T7 4h14q.8 0 1.4.6T23 6v8q0 .8-.6 1.4T21 16zm2-2q0-.8-.6-1.4T7 12v2zm10 0h2v-2q-.8 0-1.4.6T19 14m-5-1q1.3 0 2.1-.9T17 10t-.9-2.1T14 7t-2.1.9T11 10t.9 2.1 2.1.9M7 8q.8 0 1.4-.6T9 6H7zm14 0V6h-2q0 .8.6 1.4T21 8\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M11.8 20q-.8 0-1.4-.6T9.8 18t.6-1.4 1.4-.6l.6-.6.5-.3.5-.1q.6 0 1 .4t.4 1v.5q0 .5.3.8t.9.3l.6-.2q.3-.2.4-.6l.4-.8q.2-.6.7-1t1.1-.4l.5-1.4q.2-.7.1-1.6 0-2.2-1-4t-3-3v1q0 .8-.6 1.4t-1.4.6h-1v2q0 .4-.3.7t-.7.3h-1v1.7q0 .6-.4 1t-.9.3l-.6-.1-.5-.5L6.8 11h-1v1q0 .8-.5 1.3T4 14q.7 2.6 2.8 4.3t5 1.7m2-6q-.4 0-.7-.3t-.3-.7.3-.7.7-.3h1q.4 0 .7.3t.3.7-.3.7-.7.3zm2.3-3q-.5 0-.8-.4t-.1-.8l.4-1.2q0-.2.3-.4t.6-.2q.5 0 .8.4t.1.8l-.4 1.2q0 .2-.3.4t-.6.2m-4.3 11q-2 0-3.9-.8t-3.2-2.1-2.1-3.2-.8-3.9.8-3.9 2.1-3.2T8 2.8t3.9-.8 3.9.8T19 4.9t2 3.2.8 3.9-.8 3.9-2.1 3.2-3.2 2.1-3.9.8\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M6 19v1q0 .4-.3.7T5 21t-.7-.3T4 20V4q0-.4.3-.7T5 3t.7.3.3.7v1h2V4q0-.4.3-.7T9 3h6q.4 0 .7.3t.3.7v1h2V4q0-.4.3-.7T19 3t.7.3.3.7v16q0 .4-.3.7t-.7.3-.7-.3-.3-.7v-1h-2v1q0 .4-.3.7t-.7.3H9q-.4 0-.7-.3T8 20v-1zm0-2h2v-2H6zm0-4h2v-2H6zm0-4h2V7H6zm10 8h2v-2h-2zm0-4h2v-2h-2zm0-4h2V7h-2z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M19 8.3h-.3q-.2 0-.1-.3l-.9-1.7-1.7-.8-.2-.2-.1-.3v-.3q0-.2.3-.2l1.8-.8.7-1.7.2-.2.3-.1h.3q.2 0 .1.3l.9 1.8 1.7.8.2.1.1.3v.3q0 .2-.3.2l-1.7.8-.9 1.7-.1.2zm0 14h-.3q-.2 0-.1-.3l-.9-1.7-1.7-.9-.2-.1-.1-.3v-.3q0-.2.3-.1l1.8-.9.7-1.7.2-.2.3-.1h.3q.2 0 .2.3l.8 1.7 1.7.9.2.1.1.3v.3q0 .2-.3.1l-1.7.9-.9 1.7-.1.2zM9 18.6q-.3 0-.5-.2T8 18l-1.6-3.5L3 12.9q-.3-.1-.4-.4t-.2-.5.2-.5.4-.4l3.5-1.6L8.1 6q.1-.3.4-.4t.5-.2.5.2.4.4l1.6 3.5 3.5 1.6q.3.1.4.4t.2.5-.2.5-.4.4l-3.5 1.6L9.9 18q-.1.3-.4.4t-.5.2\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M3.3 20.7Q3 20.4 3 20v-1q0-.4.3-.7T4 18t.7.3.3.7v1q0 .4-.3.7T4 21t-.7-.3m4 0Q7 20.4 7 20v-5.5q0-.4.3-.7t.7-.3.7.3.3.7V20q0 .4-.3.7T8 21t-.7-.3m4 0q-.3-.3-.3-.7v-3.5q0-.4.3-.7t.7-.3.7.3.3.7V20q0 .4-.3.7t-.7.3-.7-.3m4 0q-.3-.3-.3-.7v-5q0-.4.3-.7t.7-.3.7.3.3.7v5q0 .4-.3.7t-.7.3-.7-.3m4 0q-.3-.3-.3-.7v-9q0-.4.3-.7t.7-.3.7.3.3.7v9q0 .4-.3.7t-.7.3-.7-.3M14 12l-.8-.2-.6-.4L10 8.8l-5.3 5.3q-.3.3-.7.3t-.7-.3-.3-.7.3-.7l5.3-5.3.6-.4.8-.2q.5 0 .8.2t.6.4L14 10l5.3-5.3q.3-.3.7-.3t.7.3.3.7-.3.7l-5.3 5.3q-.2.3-.6.4t-.8.2\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M8.1 21.2q-1.8-.8-3.2-2.1t-2.1-3.2T2 12t.8-3.9 2.1-3.2 3.2-2.1T12 2t3.9.8 3.2 2.1 2.1 3.2.8 3.9-.8 3.9-2.1 3.2-3.2 2.1-3.9.8-3.9-.8M11 20v-2q-.8 0-1.4-.6T9 16v-1l-4.8-4.8-.1.9-.1.9q0 3 2 5.3t5 2.6m6.9-2.5q1-1.1 1.6-2.5T20 12q0-2.4-1.4-4.5T15 4.6V5q0 .8-.6 1.4T13 7h-2v2q0 .4-.3.7t-.7.3H8v2h6q.4 0 .7.3t.3.7v3h1q.7 0 1.2.4t.7 1\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M9 6h2V4H9zm4 0V4h2v2zm-4 8v-2h2v2zm8-4V8h2v2zm0 4v-2h2v2zm-4 0v-2h2v2zm4-8V4h2v2zm-6 2V6h2v2zM5.3 19.7Q5 19.4 5 19V5q0-.4.3-.7T6 4t.7.3.3.7v1h2v2H7v2h2v2H7v7q0 .4-.3.7T6 20t-.7-.3M15 12v-2h2v2zm-4 0v-2h2v2zm-2-2V8h2v2zm4 0V8h2v2zm2-2V6h2v2z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M12 22q-2 0-3.9-.8t-3.2-2.1-2.1-3.2T2 12t.8-3.9 2.1-3.2 3.2-2.1T12 2t3.9.8 3.2 2.1 2.1 3.2.8 3.9-.8 3.9-2.1 3.2-3.2 2.1-3.9.8m5-12.5 1.4-.4.4-1.4q-.9-1.2-2-2t-2.5-1.4l-1.3 1v1.4zm-10 0 4-2.8V5.3l-1.3-1q-1.4.5-2.5 1.3t-2 2.1l.4 1.4zm-1 7.7 1.1-.1.8-1.4-1.5-4.3-1.4-.5-1 .8q0 1.6.5 3T6 17.1m7.3 2.7 1.2-.3.7-1.5-.6-1.1H9.5L8.8 18l.7 1.5 1.2.3 1.3.1zM9.7 15h4.6l1.3-4L12 8.4 8.4 11zm8.4 2.2q1-1.2 1.4-2.6t.5-3l-1-.6-1.4.4-1.4 4.4.7 1.3z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M15 14.2 12.2 17q-.3.3-.7.3t-.7-.3L2.3 8.5Q2 8.2 2 7.8t.3-.6l2.8-2.8q.3-.3.7-.3t.7.3l8.5 8.4q.3.3.3.7t-.3.7m2.9 7.1-3.5-3.6 1.3-1.4 3.6 3.6q.3.3.3.7t-.3.7-.7.3-.7-.3M16 8q-1-1-1-2.5T16 3t2.5-1T21 3t1 2.5T21 8t-2.5 1T16 8\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M13 14.6q-2.4 0-3.5.2t-2 1.1l-3.4 3.4q-.2.3-.7.3t-.7-.3-.3-.7.3-.7l3.4-3.4q.8-.8 1-2T7.6 9q0-1.4.6-2.8T10 3.6q2.2-2.3 5-2.6t4.5 1.5q1.8 1.8 1.5 4.6t-2.5 5q-1.3 1.2-2.7 1.8t-2.8.7m-2.7-3q1.2 1.2 3.2.9t3.6-1.9T19 7t-1-3q-1.1-1.4-3-1t-3.6 2-2 3.5.9 3.1m4.9 10.2Q14 20.6 14 19t1.2-2.8T18 15t2.8 1.2T22 19t-1.2 2.8T18 23t-2.8-1.2\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M2 11q.2-1.3.6-2.4t1-2.2q1 1 1.5 2.1T6 11zm16.1 0q.2-1.3.8-2.5t1.4-2q.7 1 1.1 2T22 11zM3.7 17.6q-.7-1-1.1-2.2T2 13h3.8q-.2 1.3-.8 2.5t-1.4 2m16.6 0q-.9-.8-1.4-2T18 13h4q-.2 1.3-.6 2.4t-1 2.2M7.8 11q-.2-1.8-1-3.3T5 4.9q1.2-1.2 2.8-2t3.3-.8V11zm5.1 0V2q1.8.3 3.3 1T19 4.9q-1.3 1.2-2 2.7T16 11zm-2 11q-1.8-.2-3.3-1t-2.8-2q1.3-1.1 2-2.6T8 13h3zm2 0v-9h3q.3 1.8 1 3.4t2 2.7q-1.1 1.2-2.7 2T13 22\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M2.7 17.6q-.3-.3-.3-.7t.3-.7L8 11q.6-.6 1.4-.6t1.4.6l2.6 2.6 5.2-5.2H17q-.4 0-.7-.3t-.3-.7.3-.7.7-.3h4q.4 0 .7.3t.3.7v4q0 .5-.3.7t-.7.3-.7-.3-.3-.7V9.7L14.8 15q-.6.6-1.4.6T12 15l-2.6-2.6-5.3 5.3q-.3.3-.7.3t-.7-.3\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M7 14v6q0 .4-.3.7T6 21t-.7-.3T5 20V5q0-.4.3-.7T6 4h7.2l.6.2q.3.2.4.6l.2 1.2H19q.4 0 .7.3t.3.7v8q0 .4-.3.7t-.7.3h-5.2l-.6-.2q-.3-.2-.3-.6l-.3-1.2z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"m4 4 1.6 3.3.5.5q.3.2.7.2.8 0 1.2-.6T8 6L7 4h2l1.6 3.3.5.5q.3.2.7.2.8 0 1.2-.6T13 6l-1-2h2l1.6 3.3.5.5q.3.2.7.2.8 0 1.2-.6T18 6l-1-2h3q.8 0 1.4.6T22 6v12q0 .8-.6 1.4T20 20H4q-.8 0-1.4-.6T2 18V6q0-.8.6-1.4T4 4\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"m11 14.5 4.2-2.6q.5-.4.5-.9t-.5-.8l-4.1-2.7q-.5-.3-1 0t-.6.8v5.4q0 .6.5.8t1 0M4 19q-.8 0-1.4-.6T2 17V5q0-.8.6-1.4T4 3h16q.8 0 1.4.6T22 5v12q0 .8-.6 1.4T20 19h-4v1q0 .4-.3.7t-.7.3H9q-.4 0-.7-.3T8 20v-1z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"m12 17.3-4.1 2.5-.6.1-.6-.2q-.3-.2-.3-.4t0-.6l1-4.7-3.6-3.2q-.3-.2-.3-.5t0-.6.3-.4.6-.2l4.8-.5 1.9-4.4q.1-.3.4-.5t.5-.1.5.1.4.5l1.9 4.4 4.9.5q.3 0 .5.2t.3.4 0 .6-.3.5L16.6 14l1 4.7v.6l-.3.4-.6.2q-.3.1-.5-.1z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M12 21q-3.8 0-6.4-2.6T3 12q0-3.4 2.3-6T11 3l.6.1q.3.1.4.4t.1.5-.1.6q-.5.7-.7 1.4t-.2 1.5q0 2.3 1.6 3.8t3.8 1.6q.8 0 1.5-.2t1.4-.6l.6-.2.5.1.4.4q.2.2 0 .6-.3 3.5-2.9 5.7T12 21\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M8.5 15.5Q7 14.1 7 12t1.5-3.5T12 7t3.5 1.5T17 12t-1.5 3.5T12 17t-3.5-1.5M2 13q-.4 0-.7-.3T1 12t.3-.7.7-.3h2q.4 0 .7.3t.3.7-.3.7-.7.3zm18 0q-.4 0-.7-.3T19 12t.3-.7.7-.3h2q.4 0 .7.3t.3.7-.3.7-.7.3zm-8.7-8.3Q11 4.4 11 4V2q0-.4.3-.7T12 1t.7.3.3.7v2q0 .4-.3.7T12 5t-.7-.3m0 18q-.3-.3-.3-.7v-2q0-.4.3-.7t.7-.3.7.3.3.7v2q0 .4-.3.7t-.7.3-.7-.3M5.7 7.1 4.6 6q-.3-.3-.3-.7t.3-.7.7-.3.7.3l1 1q.3.4.3.8t-.2.7-.7.2-.8-.2M18 19.4l-1-1q-.3-.3-.3-.8t.3-.6.6-.3.7.3l1.1 1q.3.3.3.7t-.3.7-.7.3-.7-.3M17 7.1q-.4-.3-.3-.7t.2-.7L18 4.6q.3-.3.7-.3t.7.3.3.7-.3.7l-1 1q-.3.3-.7.3t-.7-.2M4.6 19.4q-.3-.3-.3-.7t.3-.7l1-1q.3-.3.8-.3t.6.3.3.6-.3.7l-1 1.1q-.3.3-.7.3t-.7-.3\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M4 22q-.8 0-1.4-.6T2 20V6q0-.8.6-1.4T4 4h4L11.3.7q.3-.3.7-.3t.7.3L16 4h4q.8 0 1.4.6T22 6v14q0 .8-.6 1.4T20 22zm0-2h16V6H4zm2-3V9q0-.4.3-.7T7 8h10q.4 0 .7.3t.3.7v8q0 .4-.3.7t-.7.3H7q-.4 0-.7-.3T6 17\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M19 12q0-2.1-1.1-3.8t-3-2.6l-.5-.5q-.2-.3 0-.8.1-.4.5-.5t.8 0q2.4 1 3.9 3.3T21 12t-1.4 4.9-4 3.3H15q-.4-.1-.5-.6-.2-.4 0-.7t.6-.6q1.8-.8 2.9-2.5t1-3.8M7 15H4q-.4 0-.7-.3T3 14v-4q0-.4.3-.7T4 9h3l3.3-3.3q.5-.5 1-.2t.7 1v11q0 .7-.6 1t-1.1-.2zm9.5-3q0 1-.5 2t-1.2 1.5q-.3.2-.5 0t-.3-.4V8.9q0-.4.3-.5t.5 0q.7.7 1.2 1.6t.5 2\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M4 22q-.8 0-1.4-.6T2 20V6.7l13-5.4q.4-.1.8 0t.4.5 0 .7-.5.5L8.3 6H20q.8 0 1.4.6T22 8v12q0 .8-.6 1.4T20 22zm5.8-3.7q.7-.8.7-1.8t-.7-1.8T8 14t-1.8.7-.7 1.8.7 1.8T8 19t1.8-.7M4 11h12v-1q0-.4.3-.7T17 9t.7.3.3.7v1h2V8H4z\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M7 0Q5.2.3 4.1.7A6 6 0 0 0 2 2 6 6 0 0 0 .6 4.2Q.1 5.2.1 7L0 12v5q.1 1.8.6 2.9T2 22a6 6 0 0 0 2.2 1.4q1 .5 2.9.5a85 85 0 0 0 12.8-.5A6 6 0 0 0 22 22a6 6 0 0 0 1.4-2.2q.5-1 .5-2.9a84 84 0 0 0-.5-12.8A6 6 0 0 0 22 2 6 6 0 0 0 19.8.6q-1-.5-2.9-.5A83 83 0 0 0 7 0m.2 21.7q-1.7-.1-2.3-.4l-1.3-1-1-1.3q-.2-.5-.4-2.2a85 85 0 0 1 .4-12q.3-.8 1-1.3l1.3-1q.5-.2 2.2-.4a85 85 0 0 1 12 .4q.8.3 1.3 1c.5.6.7.7 1 1.3q.2.5.4 2.2a83 83 0 0 1-.4 12q-.3.8-1 1.3l-1.3 1q-.5.2-2.2.4a84 84 0 0 1-9.7 0M17 5.6A1.4 1.4 0 1 0 18.4 4 1.4 1.4 0 0 0 17 5.6M5.8 12a6.2 6.2 0 1 0 12.4 0 6.2 6.2 0 0 0-12.4 0M8 12a4 4 0 1 1 4 4 4 4 0 0 1-4-4\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"M20.4 20.5H17v-5.6c0-1.3 0-3-1.9-3s-2 1.4-2 2.9v5.7H9.3V9h3.4v1.6q.7-1.7 3.4-1.9c3.6 0 4.2 2.4 4.2 5.5zm-15-13a2 2 0 0 1-2.1-2.1 2 2 0 1 1 2 2m1.8 13H3.6V9H7zM22.2 0H1.8Q.2.2 0 1.7v20.6q.2 1.6 1.8 1.7h20.4q1.6-.2 1.8-1.7V1.7Q23.8.1 22.2 0\"/>"],["0 0 24 24","<path fill=\"currentColor\" d=\"m4.7 16 4.7-2.7.1-.2v-.2H5.6l-2.3-.2H1l-.6-.2-.5-.7v-.4l.5-.3h.7l1.5.2 2.3.1 1.7.1 2.4.3h.4v-.2l-.2-.2L7 9.8 4.4 8.1l-1.3-1-.7-.4-.4-.5-.2-1 .7-.7h.9l.2.1.9.7 1.9 1.5 2.5 1.8.4.3h.1v-.2l-.1-.2L7.9 6 6.5 3.5l-.7-1-.2-.6V1l.7-1 .4-.1 1 .1.4.4.6 1.4 1 2.2 1.6 3 .4 1 .3.8v.3h.2V9l.2-1.7.2-2 .2-2.8.1-.7.4-1 .7-.4.6.2.5.7v.5l-.4 1.8-.5 3-.4 1.9h.2l.3-.3 1-1.3 1.6-2 .7-.9.9-.9.5-.4h1l.8 1.1-.3 1.2-1 1.3-1 1.2-1.2 1.7-.8 1.3v.1h.3l2.8-.6 1.5-.3 1.9-.3.8.4.1.4-.3.8-2 .5-2.3.5-3.4.8 1.5.2h2.3l3 .3.8.5.5.6v.5l-1.3.6-1.6-.4-3.9-.9L16 14h-.2v.1l1.1 1 2 1.9 2.5 2.3.2.6-.3.5h-.4l-2.2-1.7-.8-.8-2-1.6h-.1v.2l.4.6 2.4 3.5.1 1.1-.2.4-.6.2-.6-.1-1.4-2-1.4-2.1-1.2-2-.1.1-.7 7.2-.3.4-.7.3-.6-.5-.3-.7.3-1.5.4-2 .3-1.4.3-2 .1-.6h-.1l-1.5 2-2.1 3L6.4 22l-.4.1-.7-.3v-.7l.5-.6 2.4-3 1.4-2 1-1v-.2h-.1L4 18.6l-1 .1-.6-.4v-.8l.3-.2z\"/>"]], R = {"a:sport":0,"a:tech":1,"t:ai":1,"a:money":2,"a:world":3,"a:screen":4,"a:misc":5,"a:moves":6,"a:globe":7,"t:world":7,"t:f1":8,"t:football":9,"t:cricket":10,"t:tennis":11,"t:nba":12,"t:money":13,"t:india":14,"t:film":15,"t:ott":16,"t:celebs":17,"u:moon":18,"u:sun":19,"u:poster":20,"u:speak":21,"u:retro":22,"s:instagram":23,"s:linkedin":24,"s:claude":25}; for (const k in R) ICONS[k] = B[R[k]]; }
 // ICONS:END
-const $ = s => document.querySelector(s);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const icon = k => { const i = ICONS[k]; return i ? `<svg class="ic" viewBox="${i[0]}" aria-hidden="true">${i[1]}</svg>` : ""; };
-document.querySelectorAll(".ico[data-i]").forEach(el => { el.outerHTML = icon(el.dataset.i); });
-document.querySelectorAll(".js-poster").forEach(b => { b.innerHTML = `${icon("u:poster")}<span class="t">Poster</span>`; b.title = "Poster: the board and the day on one screen"; });
-// ---- marks beside names (public/logos.js): a brand in the text's own colour, a round flag, a club crest or a face (pictures in /marks/).
-// A name matches exactly, or starts with a longer known name ("Mercedes AMG Motorsport" is Mercedes, "Harrison
-// Ford" is not Ford). Nothing is shown for a name with no mark, or before the file has arrived.
-const fold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-const MARKS = new Map();
-function mark(name) {
-  const L = window.ANDAAZA_LOGOS, n = fold(name); if (!L || !n) return "";
-  // A longer name takes the mark of a name it starts with ("Mercedes AMG Motorsport"), but a club only by two words or
-  // more ("Inter" must not give Inter Miami Internazionale's crest).
-  // A club's name with its "FC"/"CF" ("Arsenal FC", "Sevilla FC") is the club. A one-word country or club only leads a
-  // longer name when the rest is not a person's surname ("Spain O/U 2.5", "India Women"), so Chad Smith gets no flag.
-  if (!MARKS.has(n)) { const bare = n.replace(/^(fc|cf|rc|ac|sc|club) (?=\w{4})/, "").replace(/ (fc|cf|afc|sc|fk|sk|cf)$/, ""); let v = L.names[n] || L.names[bare];
-    if (!v) { let best = ""; for (const k in L.names) if (k.length > best.length && n.startsWith(k + " ") && (k.includes(" ") ? true : /^[if]/.test(L.names[k]) && (L.names[k][0] === "i" || /^(\d|o u|1st|2nd|u\d|women|men|national|team|a|b|xi|v|vs)\b/.test(n.slice(k.length + 1))))) best = k; v = best ? L.names[best] : ""; }
-    MARKS.set(n, v); }
-  return markHTML(MARKS.get(n));
-}
-// One mark by its code (public/logos.js): "i:" a drawing in the text colour, "f:" a flag, "c:"/"C:" a coloured picture
-// in /marks/ (C: with a Night version), "p:" a face, "m:" a single-colour picture painted in the text colour. A picture
-// that fails to load removes itself and the name stands alone.
-function markHTML(v) {
-  const L = window.ANDAAZA_LOGOS; if (!L || !v) return "";
-  const f = v.slice(2), q = L.files?.[f] ? `?v=${L.files[f]}` : "", dark = f.replace(/(\.\w+)$/, "-dark$1"), dq = L.files?.[dark] ? `?v=${L.files[dark]}` : "";
-  const img = (src, cls) => `<img class="${cls}" src="/marks/${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
-  if (v[0] === "c") return img(f + q, "lg lg-c");
-  if (v[0] === "C") return `<span class="lg lg-cc">${img(f + q, "lt")}${img(dark + dq, "dk")}</span>`;
-  if (v[0] === "p") return img(f + q, "lg lg-p");
-  if (v[0] === "f") return img(f + q, "lg lg-f");
-  if (v[0] === "m") return `<i class="lg lg-m" style="--m:url(/marks/${f + q})" aria-hidden="true"></i>`;
-  const ic = L.icons[f]; return ic ? `<svg class="lg lg-b${ic[2] ? " lg-a" : ""}" viewBox="${ic[0]}" aria-hidden="true">${ic[1]}</svg>` : "";
-}
-// A name with its mark, the mark kept on the same line as the first word (it never sits on a line of its own).
-function named(name) {
-  const m = mark(name); if (!m) return esc(name);
-  const i = String(name).indexOf(" "), first = i < 0 ? name : name.slice(0, i), rest = i < 0 ? "" : name.slice(i);
-  return `<span class="mk">${m}${esc(first)}</span>${esc(rest)}`;
-}
-// A competition's own mark for a gauge's label (F1, Premier League, Champions League, NBA), found in the market's title.
-function compMark(title) {
-  const L = window.ANDAAZA_LOGOS, t = ` ${fold(title)} `; if (!L) return "";
-  let best = ""; for (const k in L.comps) if (k.length > best.length && t.includes(` ${k} `)) best = k;
-  return best ? markHTML(L.comps[best]).replace('class="lg', 'class="ic lg') : "";
-}
-// A card's title carries its competition or commodity's mark (Champions League, oil) only when its label doesn't
-// already say it (an F1 card under "Formula 1" gets none).
-const titleMark = c => { const m = compMark(c.t); return m && m !== compMark(LABEL[c.k] || "") ? m : ""; };
+$$(".ico[data-i]").forEach(el => { el.outerHTML = icon(el.dataset.i); });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const pc = v => `${Math.round(v)}%`;
+const pc = v => (v == null ? "–" : v > 0 && v < 1 ? "<1%" : v > 99 && v < 100 ? ">99%" : `${Math.round(v)}%`);
 const pts = d => { const n = Math.abs(Math.round(d)); return `${n} pt${n === 1 ? "" : "s"}`; };
-const money = v => v >= 1e6 ? `$${(v / 1e6).toFixed(1)}m` : v >= 1e3 ? `$${Math.round(v / 1e3)}k` : `$${v}`;
+const money = v => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}m` : v >= 1e3 ? `$${Math.round(v / 1e3)}k` : `$${Math.round(v || 0)}`);
 const tidy = t => String(t).replace(/\.\.\.\?$/, "…?").replace(/ \(([^()]*)\)$/, (m, x) => (/^(in |before |20\d\d|calendar year)/i.test(x) || t.toLowerCase().startsWith(x.toLowerCase().split(/ [-–|:] | \d/)[0]) ? "" : m));
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-const ist = (d, o) => new Date(d).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", ...o });
-// Each area's name in Hindi, set as a small seal like the one beside the name.
-const AREA_HI = {"sport": "खेल", "tech": "टेक", "money": "पैसा", "world": "दुनिया", "screen": "परदा", "misc": "फुटकर"};
-// Pages: "all" (everything), "fav" (Favourites), "moves" (Currents), each subject's id, "flow" (Where the money is).
-// Each has its own address (#sport, #favourites, #currents, #where-the-money-is), so it can be shared, bookmarked and
-// left with the back button; without an address the last page chosen on this device opens.
-const HASH = { fav: "favourites", moves: "currents", flow: "where-the-money-is" }, UNHASH = Object.fromEntries(Object.entries(HASH).map(([k, v]) => [v, k]));
-const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return h ? UNHASH[h] || h : ""; };
-let D, AREA = {}, LABEL = {}, filter = fromHash() || store.get("cons-area") || "all";
+const TZ = { timeZone: "Asia/Kolkata" };
+const ist = t => new Date(t).toLocaleTimeString("en-GB", { ...TZ, hour: "2-digit", minute: "2-digit" });
+const day = (t, year) => new Date(t).toLocaleDateString("en-GB", { ...TZ, day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
+const when = t => new Date(t).toLocaleString("en-GB", { ...TZ, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)), d = Math.round(m / 1440), mo = Math.round(d / 30.4), y = Math.round(d / 365);
+  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : d < 45 ? `${d} day${d === 1 ? "" : "s"} ago` : d < 548 ? `${mo} month${mo === 1 ? "" : "s"} ago` : `${y} year${y === 1 ? "" : "s"} ago`; };
+const AREA_HI = { sport: "खेल", tech: "टेक", money: "पैसा", world: "दुनिया", screen: "परदा", misc: "फुटकर" };
 
-// Depth soundings behind the name: a few smooth contour lines, drawn once to the masthead's size.
-// Lehariya behind the name: the Rajasthani tie-dye of diagonal wave bands (lehar is Hindi for wave), neel and
-// marigold in turn. A pattern, so it is drawn once at any size.
-function lehariya() {
-  const s = $("#iso");
-  s.removeAttribute("viewBox"); s.removeAttribute("preserveAspectRatio");
-  const wave = y => `M-40 ${y}q10-6 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0`;
-  s.innerHTML = `<defs><pattern id="lh" width="120" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
-<path class="a" d="${wave(8)}"/><path class="b" d="${wave(19)}"/><path class="a" d="${wave(30)}"/><path class="c" d="${wave(41)}"/></pattern></defs><rect width="100%" height="100%" fill="url(#lh)"/>`;
+// ---- marks (public/logos.js): the same matching as always. A name matches exactly, or starts with a longer known
+// name ("Mercedes AMG Motorsport" is Mercedes, "Harrison Ford" is not Ford). No file yet, or no mark: nothing.
+const fold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const CODES = new Map();
+function code(name) {
+  const L = window.ANDAAZA_LOGOS, n = fold(name); if (!L || !n) return "";
+  if (!CODES.has(n)) { const bare = n.replace(/^(fc|cf|rc|ac|sc|club) (?=\w{4})/, "").replace(/ (fc|cf|afc|sc|fk|sk|cf)$/, ""); let v = L.names[n] || L.names[bare];
+    if (!v) { let best = ""; for (const k in L.names) if (k.length > best.length && n.startsWith(k + " ") && (k.includes(" ") ? true : /^[if]/.test(L.names[k]) && (L.names[k][0] === "i" || /^(\d|o u|1st|2nd|u\d|women|men|national|team|a|b|xi|v|vs)\b/.test(n.slice(k.length + 1))))) best = k; v = best ? L.names[best] : ""; }
+    CODES.set(n, v || ""); }
+  return CODES.get(n);
 }
-lehariya();
+const fileQ = f => { const L = window.ANDAAZA_LOGOS; return L?.files?.[f] ? `?v=${L.files[f]}` : ""; };
+// A mark by its code: "i:" a drawing in the text colour, "f:" a flag, "c:"/"C:" a coloured picture, "p:" a face,
+// "m:" a one-colour picture. A picture that fails to load removes itself.
+function markHTML(v, cls = "lg") {
+  const L = window.ANDAAZA_LOGOS; if (!L || !v) return "";
+  const f = v.slice(2), src = `/marks/${f}${fileQ(f)}`, img = c => `<img class="${c}" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`;
+  if (v[0] === "c" || v[0] === "C") return img(`${cls} lg-c`);
+  if (v[0] === "p") return img(`${cls} lg-p`);
+  if (v[0] === "f") return img(`${cls} lg-f`);
+  if (v[0] === "m") return `<i class="${cls} lg-m" style="--m:url(${src})" aria-hidden="true"></i>`;
+  const ic = L.icons[f]; return ic ? `<svg class="${cls} lg-b${ic[2] ? " lg-a" : ""}" viewBox="${ic[0]}" aria-hidden="true">${ic[1]}</svg>` : "";
+}
+const mark = name => markHTML(code(name));
+// A name with its mark, the mark kept on the same line as the first word.
+function named(name) {
+  const m = mark(name); if (!m) return esc(name);
+  const s = String(name), i = s.indexOf(" "), first = i < 0 ? s : s.slice(0, i), rest = i < 0 ? "" : s.slice(i);
+  return `<span class="mk">${m}${esc(first)}</span>${esc(rest)}`;
+}
+// A competition or commodity named in a title (F1, Champions League, oil, the rupee).
+function compCode(title) {
+  const L = window.ANDAAZA_LOGOS, t = ` ${fold(title)} `; if (!L) return "";
+  let best = ""; for (const k in L.comps) if (k.length > best.length && t.includes(` ${k} `)) best = k;
+  if (!best && / (h100|h200|b200|b300|gb200|gb300|blackwell|rubin) /.test(t) && L.icons["brands/nvidia"]) return "i:brands/nvidia";
+  return best ? L.comps[best] : "";
+}
+// A name inside a question ("Will OpenAI release…", "Prime Minister of Israel"): capitalised words, longest first.
+// A one-word name only gives a flag or a brand drawing, never a club's crest ("Inter" is not Inter Milan's).
+function titleCode(title) {
+  const L = window.ANDAAZA_LOGOS; if (!L) return "";
+  const w = String(title).replace(/[^\p{L}\p{N} .'&-]/gu, " ").split(/\s+/).filter(Boolean);
+  for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= w.length; i++) {
+    if (!/^[A-Z0-9]/.test(w[i])) continue;
+    const k = fold(w.slice(i, i + n).join(" ")), v = L.names[k];
+    if (v && k.length > 2 && (n > 1 || /^[fi]/.test(v))) return v;
+  }
+  return "";
+}
 
-// A yes/no question has no name to lead with: its gauge reads "chance", and where a name is the headline (the tide
-// board) the question itself is.
+// Brand colours for the app tiles, keyed by the drawing's id in public/logos.js (from each brand's own guidelines,
+// via Simple Icons, CC0). [background, logo]; the logo is white unless the colour is too light for it.
+// A brand drawing without a colour here sits on a light tile in ink, which always works.
+const BRAND = {
+  "brands/alibabacloud": ["FF6A00"], "brands/google": ["4285F4"], "brands/amazon": ["232F3E"], "brands/amd": ["ED1C24"], "brands/anthropic": ["191919"],
+  "brands/appletv": ["111111"], "brands/apple": ["111111"], "brands/astonmartin": ["00665E"], "brands/audi": ["BB0A30"], "brands/baidu": ["2932E1"],
+  "brands/bytedance": ["3C8CFF"], "brands/cadillac": ["111111"], "brands/openai": ["111111"], "brands/claude": ["D97757"], "brands/deepseek": ["4D6BFE"],
+  "brands/disney": ["113CCF"], "brands/ferrari": ["D40000"], "brands/flipkart": ["2874F0"], "brands/ford": ["003478"], "brands/googlegemini": ["8E75B2"],
+  "brands/grok-fill": ["111111"], "brands/hbo": ["111111"], "brands/honda": ["E40521"], "brands/huawei": ["E40012"], "brands/huggingface": ["FFD21E", "111111"],
+  "brands/infosys": ["007CC3"], "brands/intel": ["0071C5"], "brands/jiohotstar": ["0C1A4B"], "brands/kalshi": ["09C285"], "brands/manifold": ["4337C9"],
+  "brands/mclaren": ["FF8000"], "brands/mercedes": ["1A1A1A"], "brands/meta": ["0467DF"], "brands/microsoft": ["00A4EF"], "brands/mistralai": ["FA520F"],
+  "brands/moonshotai": ["111111"], "brands/netflix": ["E50914"], "brands/nvidia": ["76B900"], "brands/oracle": ["F80000"], "brands/paypal": ["003087"],
+  "brands/paytm": ["00BAF2"], "brands/perplexity": ["1F7A86"], "brands/phonepe": ["5F259F"], "brands/polymarket": ["2E5CFF"], "brands/porsche": ["B12B28"],
+  "brands/primevideo": ["00A8E1"], "brands/qwen": ["615CED"], "brands/redbull": ["1E2A5A"], "brands/renault": ["FFCC33", "111111"], "brands/samsung": ["1428A0"],
+  "brands/sony-liv": ["111111"], "brands/spacex": ["111111"], "brands/spotify": ["1DB954"], "brands/stripe": ["635BFF"], "brands/tata": ["486AAE"],
+  "brands/tesla": ["CC0000"], "brands/tiktok": ["111111"], "brands/toyota": ["EB0A1E"], "brands/uber": ["111111"], "brands/whatsapp": ["25D366"],
+  "brands/xai": ["111111"], "brands/xiaomi": ["FF6900"], "brands/youtube": ["FF0000"], "brands/zee5": ["8230C6"], "brands/zomato": ["E23744"],
+  "competitions/premierleague": ["3D195B"], "competitions/uefa": ["0E1E5B"], "competitions/f1": ["E10600"], "competitions/nba": ["1D428A"],
+  "competitions/fifa": ["326295"], "competitions/olympics": ["0085C7"], "competitions/spacex": ["111111"], "competitions/nvidia": ["76B900"], "competitions/atp": ["002865"],
+};
+// A market's tile: its competition or commodity, else its leader, else a name in its question, else its subject.
+function tileCode(c) { return compCode(c.t) || (binary(c) ? "" : code(c.o[0].name)) || titleCode(c.t); }
+function tile(c) {
+  const v = tileCode(c);
+  if (v && v[0] === "i") { const id = v.slice(2), b = BRAND[id], ic = window.ANDAAZA_LOGOS?.icons[id];
+    if (ic) return b ? `<span class="tl br" style="--b:#${b[0]};--f:#${b[1] || "fff"}">${markHTML(v, "")}</span>` : `<span class="tl">${markHTML(v, "")}</span>`; }
+  if (v) { const h = markHTML(v, ""); if (h) return `<span class="tl${v[0] === "f" ? " fg" : v[0] === "p" ? " ph" : ""}">${h.replace(' lg-m"', ' mm"')}</span>`; }
+  return `<span class="tl no">${icon("t:" + c.k) || icon("a:" + (c.area || "misc")) || icon("a:misc")}</span>`;
+}
+
+// ---- reading a market
 const binary = c => !c.L && (c.o.length === 1 || c.o[0].name === "Yes");
-const favName = c => (c.L ? c.o[0].name : binary(c) ? "chance" : c.o[0].name);
-// A market's own name and its question: "LALIGA: 2027 Champion" is La Liga, asking for the 2027 champion.
-const NAMES = { laliga: "La Liga", epl: "Premier League", ucl: "Champions League", "uefa champions league": "Champions League", nba: "NBA", f1: "F1" };
-function split(t) {
-  const i = String(t).indexOf(": ");
-  if (i < 0) return ["", tidy(t)];
-  let h = t.slice(0, i).trim(); const k = h.toLowerCase();
-  h = NAMES[k] || (h === h.toUpperCase() && h.length > 4 ? h.charAt(0) + h.slice(1).toLowerCase() : h);
-  return [h, tidy(t.slice(i + 2))];
-}
-// The exchange a market is on, by name; on a phone, by its mark instead, so the line keeps its money and move (the name
-// stays when the marks haven't arrived).
-const exch = c => { const m = mark(c.s); return m ? `<span class="ex" role="img" aria-label="${esc(c.s)}" title="${esc(c.s)}">${m}</span><span class="sn">${esc(c.s)}</span>` : esc(c.s); };
-const also = c => c.a?.length ? `<span class="also">${c.a.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.name)}${x.play ? " (play money)" : ""}">${mark(x.source)}${esc(x.source)} ${pc(x.prob)}</a>`).join(" · ")}</span>` : "";
-const lvl = p => Math.max(3, Math.min(100, p)).toFixed(1);
-// The water's mood, read from the market itself: calm under 2 points of movement in a day, choppy from 8.
-const seaOf = c => { const d = c.p != null ? Math.abs(c.o[0].prob - c.p) : 0; return d >= 8 ? "choppy" : d < 2 ? "calm" : "normal"; };
-const phase = u => { let h = 0; for (const ch of String(u)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (h % 97) / 9; };
-const seaAttr = c => `data-sea="${seaOf(c)}" data-u="${esc(c.u)}"`;
-// Yesterday's level, drawn only when it differs enough to read as a separate mark.
-// Drawn inside both the dry and the wet layer, so it reads in the subject's colour above water and white below.
-// The label sits above the mark, or below it when the mark is high enough to meet the big number.
-const wasMark = (c, label) => { if (c.p == null || Math.abs(c.o[0].prob - c.p) < 3) return ""; const pp = Math.max(1, Math.min(99, c.p)).toFixed(1);
-  return `<i class="was" style="--pp:${pp}"></i>${label && pp >= 35 ? `<span class="wl${pp > 66 ? " dn" : ""}" style="--pp:${pp}">was ${pc(c.p)}</span>` : ""}`; };
-// The move a card reports: a day's, unless the server found a bigger one over a week or thirty days (c.mv, see
-// moveOf in lib/consensus.js), which then leads.
+const lead = c => c.o[0];
+// The move a market reports: a day's, unless the server found a bigger one over a week or thirty days (c.mv).
 const WIN = { week: ["w", "this week"], month: ["M", "in 30 days"] };
-const shift = c => (c.mv && WIN[c.mv.k] && c[WIN[c.mv.k][0]] != null ? { d: c.mv.d, was: c[WIN[c.mv.k][0]], w: WIN[c.mv.k][1] } : { d: c.p != null ? c.o[0].prob - c.p : 0, was: c.p, w: "in a day" });
-// A change of leader within a day (Parth, 28 Sep 2026: Kane to Yamal was invisible): whoever led a day ago no longer
-// leads. Only when both prices a day ago are known (an exchange sometimes leaves one out, which would fake a change) and
-// the new leader is at least a point ahead of the old one now, so two names level at 41-40 don't flip back and forth.
-// Not for ranges and dates ("7,800 to 7,999", "$2.50-$2.75": the price drifting between buckets) or pick-several
-// questions whose chances add up past 100 (festival headliners: several can all be yes).
+const shift = c => (c.mv && WIN[c.mv.k] && c[WIN[c.mv.k][0]] != null ? { d: c.mv.d, was: c[WIN[c.mv.k][0]], w: WIN[c.mv.k][1] } : { d: today(c), was: c.p ?? c.o[0].p, w: "in a day" });
+const today = c => { const was = c.p ?? c.o[0].p; return was != null ? c.o[0].prob - was : null; };
+// A change of leader in a day (Kane to Yamal), only when both day-ago prices are known, the new leader is a point
+// ahead, the contenders are names (not ranges or dates), and chances add to 105% or less (not pick-several questions).
 const newLead = c => { if (c.L || binary(c) || c.o.length < 2 || c.o[0].p == null || c.o.some(o => /\d/.test(o.name)) || c.o.reduce((a, o) => a + o.prob, 0) > 105) return null;
   const was = c.o.filter(o => o.p != null).reduce((a, o) => (o.p > a.p ? o : a));
   return was !== c.o[0] && was.p > c.o[0].p && c.o[0].prob - was.prob >= 1 ? was : null; };
 const nlTag = c => (newLead(c) ? `<span class="nlt">New leader</span>` : "");
-// The short form, for rows, Where the money is and the poster: "▲ 3 pts", naming the window only when it isn't a day
-// ("▲ 18 pts this week"). Cards and the board use the long form (moved) with the level it was at.
-const moveShort = c => { const { d, w } = shift(c); return Math.abs(d) >= 1 ? `<em class="d ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)}${w === "in a day" ? "" : ` ${w}`}</em>` : ""; };
-const moved = c => { const nl = newLead(c); if (nl) return `<span class="d up">▲ Overtook ${esc(nl.name)} (was ${pc(nl.p)})</span>`;
-  const { d, was, w } = shift(c); return Math.abs(d) >= 1 ? `<span class="d ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)} ${w} · was ${pc(was)}</span>` : ""; };
-// How long ago each prediction arrived on Andaaza: "Added 7 h ago", "Added 3 days ago", "Added 3 months ago", counted
-// from when Andaaza first showed it (the server stamps it, lib/added.js, recognising a market across exchanges), with a
-// small "New" for the first new_hours (48). Where that date isn't known (markets here before the record began), nothing
-// is shown. Hovering shows when the exchange listed it ("Listed on Polymarket 3 months ago, 12 Jun 2026").
-const ago = t => { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)), d = Math.round(m / 1440), mo = Math.round(d / 30.4), y = Math.round(d / 365);
-  return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : d < 45 ? `${d} day${d === 1 ? "" : "s"} ago` : d < 548 ? `${mo} month${mo === 1 ? "" : "s"} ago` : `${y} year${y === 1 ? "" : "s"} ago`; };
-const day = (t, year) => new Date(t).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
-const added = c => {
-  const a = Date.parse(c.ad || ""), l = Date.parse(c.cr || "");
-  if (!a || String(c.ad).startsWith("2000") || a > Date.now() + 6e4) return "";
-  const fresh = (Date.now() - a) / 36e5 < (D?.new_hours ?? 48);
-  const title = [`First shown on Andaaza ${new Date(a).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} IST`, l ? `Listed on ${c.s} ${ago(l)} (${day(l, true)})` : ""].filter(Boolean).join(". ");
-  return `<span class="added${fresh ? " fresh" : ""}" title="${esc(title)}">${fresh ? `<span class="nw">New</span>` : ""}<time datetime="${new Date(a).toISOString()}">Added ${ago(a)}</time></span>`; };
+const moved = c => { const nl = newLead(c); if (nl) return `<span class="mv up">▲ Overtook ${esc(nl.name)} (was ${pc(nl.p)})</span>`;
+  const { d, was, w } = shift(c); return d != null && Math.abs(d) >= 1 ? `<span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)} ${w} · was ${pc(was)}</span>` : ""; };
+const chg = d => (d == null || Math.round(d) === 0 ? `<span class="chg">0</span>` : `<span class="chg ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${Math.abs(Math.round(d))}</span>`);
+// "Added 3 days ago" from when Andaaza first showed the market (lib/added.js), "New" for the first 48 hours. An unknown
+// date shows nothing. Hover: when it first showed here, and when the exchange listed it.
+const addedAt = c => { const a = Date.parse(c.ad || ""); return !a || String(c.ad).startsWith("2000") || a > Date.now() + 6e4 ? 0 : a; };
+const fresh = c => { const a = addedAt(c); return a && (Date.now() - a) / 36e5 < (D?.new_hours ?? 48); };
+const newTag = c => (fresh(c) ? `<span class="nw" title="First shown on Andaaza ${esc(when(addedAt(c)))} IST">New</span>` : "");
+const added = c => { const a = addedAt(c), l = Date.parse(c.cr || ""); if (!a) return "";
+  const title = [`First shown on Andaaza ${when(a)} IST`, l ? `Listed on ${c.s} ${ago(l)} (${day(l, true)})` : ""].filter(Boolean).join(". ");
+  return `<span class="added" title="${esc(title)}">${fresh(c) ? `<span class="nw">New</span> ` : ""}<time datetime="${new Date(a).toISOString()}">Added ${ago(a)}</time></span>`; };
+const ends = c => { const t = Date.parse(c.st || c.e || ""); if (!t) return ""; const dd = (t - Date.now()) / 864e5;
+  if (c.st) return t < Date.now() ? "Live now" : dd < 1 && day(t) === day(Date.now()) ? `Today ${ist(t)}` : dd < 2 ? `${day(t)} ${ist(t)}` : day(t);
+  return dd < 0 ? "Past its date" : dd < 1 ? "Ends today" : dd < 60 ? `Ends in ${Math.round(dd)} days` : `Ends ${day(t, true)}`; };
+const hid = u => { let h = 2166136261; for (const ch of String(u)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; return h.toString(36); };
 
-// ---- the tide board: the busiest question in each area, on a staff gauge
-function leadOf(a) {
-  const items = a.id === "misc" ? D.misc || [] : D.topics.filter(t => t.area === a.id).flatMap(t => t.items);
-  return items.reduce((m, c) => (!m || (c.v || 0) > (m.v || 0) ? c : m), null);
+// ---- the reading, indexed: every market once (by its address), with its subject and area
+let D = null, M = [], BY = {}, AREA = {}, TOPIC = {};
+function index(d) {
+  AREA = {}; TOPIC = {};
+  for (const t of d.topics) { AREA[t.id] = t.area; TOPIC[t.id] = t; }
+  const by = new Map(), add = (c, k, extra) => { if (!c?.u || !c.o?.length) return null; let m = by.get(c.u);
+    if (!m) { m = { ...c, k: c.k || k || "misc" }; m.area = AREA[m.k] || "misc"; m.id = hid(c.u); by.set(c.u, m); }
+    if (extra) Object.assign(m, extra); return m; };
+  for (const t of d.topics) { t.items.forEach(c => add(c, t.id)); (t.next || []).forEach(c => add(c, t.id, { match: true })); }
+  (d.misc || []).forEach(c => add(c, "misc"));
+  const board = (d.board || []).map(c => add(c)).filter(Boolean), movers = (d.movers || []).map(c => add(c)).filter(Boolean), traded = (d.world || []).map(c => add(c)).filter(Boolean);
+  for (const m of by.values()) if (m.st) m.match = true;
+  M = [...by.values()]; BY = Object.fromEntries(M.map(m => [m.id, m]));
+  return { board, movers, traded };
 }
-// Each gauge is labelled with what the market is (La Liga, Champions League, World), never with why it was picked:
-// the slot (Real Madrid, India) is only how the server chose it. The gauge shows the market's real leader; a slot
-// about someone adds that side's own chance on a chip when they are not leading. Every number sits in the same
-// place, bottom left, and the water writes over it: the subject's colour above the line, white below.
-function post(c, a) {
-  const p = c.o[0].prob, cc = c, [head, ask] = split(c.t);
-  const lb = c.slot === "ai" ? "Best AI model" : !c.st && head ? head : LABEL[c.k] || a?.label || "";
-  const who = binary(c) ? (head && !c.st ? ask : tidy(c.t)) : favName(c);
-  const q = binary(c) ? "" : c.slot === "ai" || c.st || !head ? tidy(c.st ? ask : c.t) : ask;
-  const fo = c.focus ? c.o.find(o => o.name === c.focus) : null, chip = fo && fo !== c.o[0] ? `<span class="focus">${esc(fo.name)} <b>${pc(fo.prob)}</b></span>` : "";
-  const n = `<b>${Math.round(p)}<small>%</small></b><span class="sc" style="bottom:25%">25</span><span class="sc" style="bottom:50%">50</span><span class="sc" style="bottom:75%">75</span>`;
-  return `<a class="post" data-k="${esc(c.k)}" href="${esc(c.u)}" target="_blank" rel="noopener"><span class="lbl">${compMark(c.t) || icon("t:" + c.k) || icon("a:" + (a?.id || "misc"))}<span>${esc(lb)}</span></span>
-<div class="staff" ${seaAttr(c)} style="--pv:${lvl(p)};--ph:${phase(c.u).toFixed(2)}"><div class="l">${n}${wasMark(cc, true)}</div><div class="wbox" aria-hidden="true"><div class="l wfull">${n}${wasMark(cc, true)}</div></div></div>
-<div class="hd"><div class="who${binary(c) ? " ask" : ""}">${binary(c) ? esc(who) : named(who)}</div>${c.st || !newLead(cc) ? "" : `<div class="nlr">${nlTag(cc)}</div>`}${chip}${q || c.st ? `<div class="q">${esc(q)}${c.st ? ` · ${esc(kick(c.st))}` : ""}</div>` : ""}${moved(cc) ? `<div class="dl">${moved(cc)}</div>` : ""}${added(c) ? `<div class="dl">${added(c)}</div>` : ""}</div></a>`;
-}
-// The tide board: the server's five slots in Parth's order (best AI model, Real Madrid, football, world, most
-// traded); an older reading without them falls back to the busiest question in each area.
-const board = () => (D.board?.length ? D.board.map(c => post(c, (D.areas || []).find(a => a.id === AREA[c.k]))) : (D.areas || []).filter(a => a.id !== "misc").map(a => ({ a, c: leadOf(a) })).filter(x => x.c).slice(0, 5).map(x => post(x.c, x.a))).join("");
+let V = { board: [], movers: [], traded: [] };
+const topicLabel = k => TOPIC[k]?.label || (k === "misc" ? "Trending anyway" : "");
+const areaOf = id => (D?.areas || []).find(a => a.id === id);
+const inArea = (a, t) => { if (a === "misc") return (D.misc || []).map(c => BY[hid(c.u)]).filter(Boolean);
+  return D.topics.filter(x => x.area === a && (!t || x.id === t)).flatMap(x => x.items.map(c => BY[hid(c.u)])).filter(Boolean); };
+const matchesOf = (a, t) => D.topics.filter(x => (!a || x.area === a) && (!t || x.id === t)).flatMap(x => (x.next || []).map(c => BY[hid(c.u)])).filter(Boolean);
+const search = q => { const w = fold(q).split(" ").filter(Boolean); if (!w.length) return [];
+  return M.filter(m => { const s = fold(`${m.t} ${m.o.map(o => o.name).join(" ")} ${topicLabel(m.k)} ${areaOf(m.area)?.label || ""} ${m.s}`); return w.every(x => s.includes(x)); })
+    .sort((a, b) => (b.m || b.f ? 1 : 0) - (a.m || a.f ? 1 : 0) || (b.v || 0) - (a.v || 0)); };
 
-// ---- a ticket: the gauge on the left is filled to the favourite's chance and names it; the right never repeats it.
-// A "by ... ?" question lists its nearer deadlines under the bar; a yes/no question shows only its gauge and bar.
-// Inside its own subject (`inSub`) a card doesn't repeat the subject's name: the heading above already says it.
-function card(c, big, inSub) {
-  const f = c.o[0], p = Math.max(0, Math.min(100, f.prob));
-  // A yes/no question's gauge is its number alone: the question stands beside it.
-  const g = `<b>${Math.round(p)}<small>%</small></b>${binary(c) ? "" : `<span>${c.L ? "" : mark(favName(c))}${esc(favName(c))}</span>`}`;
-  let seg, key = "";
-  if (c.L && c.o.length > 1) {
-    seg = `<div class="seg"><i class="s0" style="flex:${p}"></i><i class="s9" style="flex:${100 - p}"></i></div>`;
-    // Its nearer deadlines, listed like any other card's contenders (a lighter dot: they aren't part of the bar).
-    key = `<ul class="key">${c.o.slice(1).map(o => `<li><i class="s2"></i>${esc(o.name)}<b>${pc(o.prob)}</b></li>`).join("")}</ul>`;
-  } else if (c.o.length > 1 && f.name !== "Yes") {
-    const top = c.o.slice(0, 3), rest = Math.max(0, 100 - top.reduce((a, o) => a + o.prob, 0));
-    seg = `<div class="seg">${top.map((o, i) => `<i class="s${i}" style="flex:${Math.max(0.5, o.prob)}"></i>`).join("")}${rest >= 1 ? `<i class="s9" style="flex:${rest}"></i>` : ""}</div>`;
-    key = `<ul class="key">${top.slice(1).map((o, i) => `<li><i class="s${i + 1}"></i>${named(o.name)}<b>${pc(o.prob)}</b></li>`).join("")}${rest >= 1 ? `<li><i class="s9"></i>Others<b>${pc(rest)}</b></li>` : ""}</ul>`;
-  } else seg = `<div class="seg"><i class="s0" style="flex:${p}"></i><i class="s9" style="flex:${100 - p}"></i></div>`;
-  const ft = [nlTag(c) + moved(c), also(c), added(c)].filter(Boolean).join("");
-  return `<article class="tk${big ? " big" : ""}" data-k="${esc(c.k)}"><a class="gauge${p < 50 && !binary(c) ? " lo" : ""}" ${seaAttr(c)} href="${esc(c.u)}" target="_blank" rel="noopener" style="--pv:${lvl(p)};--ph:${phase(c.u).toFixed(2)}" aria-label="${Math.round(p)}% ${esc(favName(c))}"><i class="gw"><div class="g">${g}</div>${wasMark(c)}</i><i class="wbox" aria-hidden="true"><i class="gw wfull"><div class="g">${g}</div>${wasMark(c)}</i></i></a>
-<div class="bd"><div class="meta"><span>${inSub ? "" : esc(LABEL[c.k] || "Trending")}</span><span>${c.pl ? `<em class="pl">PLAY MONEY</em> ` : ""}${exch(c)}${c.v ? ` · ${money(c.v)} today` : ""}</span></div>
-<h3><a href="${esc(c.u)}" target="_blank" rel="noopener">${c.m ? `<span class="star" title="One of your must-haves">★</span>` : ""}${titleMark(c)}${esc(tidy(c.t))}</a></h3>${seg}${key}${ft ? `<div class="ft">${ft}</div>` : ""}</div></article>`;
+// ---- small week lines: one request (or two) per reading for every market's leader, the same for everyone, so the
+// edge serves it from its cache. Until they arrive, or if the exchanges don't answer, a faint dashed line.
+const SP = new Map(); let spFor = "";
+const sparkKey = c => c.o[0]?.h || "";
+function sparkSVG(pts, w, h) {
+  if (!pts || pts.length < 3) return `<svg class="spark none" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><line x1="1" x2="${w - 1}" y1="${h / 2}" y2="${h / 2}"/></svg>`;
+  const t0 = pts[0][0], t1 = pts.at(-1)[0], ps = pts.map(p => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo < 20) { const c = (hi + lo) / 2; lo = Math.max(0, Math.min(80, c - 10)); hi = lo + 20; }
+  const X = t => ((t - t0) / (t1 - t0 || 1)) * (w - 4) + 2, Y = p => h - 2 - ((p - lo) / (hi - lo)) * (h - 4);
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
+  const dir = ps.at(-1) - ps[0] >= 1 ? "up" : ps.at(-1) - ps[0] <= -1 ? "dn" : "";
+  return `<svg class="spark ${dir}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="sl" d="${d}"/><circle class="sd" r="2" cx="${X(t1).toFixed(1)}" cy="${Y(ps.at(-1)).toFixed(1)}"/></svg>`;
 }
-
-// ---- a subject's further markets, one line each, the row filled like water to the favourite's chance
-function mini(c) {
-  const p = c.o[0].prob;
-  return `<a class="mini" data-k="${esc(c.k)}" style="--pv:${lvl(p)}" href="${esc(c.u)}" target="_blank" rel="noopener"><b>${pc(p)}</b><span class="q">${c.m ? "★ " : ""}${esc(tidy(c.t))}<small>${added(c) ? `${added(c)} · ` : ""}${nlTag(c)}${esc(favName(c))} · ${exch(c)}${c.v ? ` · ${money(c.v)} today` : ""}${moveShort(c) ? ` · ${moveShort(c)}` : ""}</small></span></a>`;
-}
-
-// ---- coming up: a match with its kick-off in India time and the split in playing order
-const kick = st => { const t = new Date(st), now = new Date(), day = x => x.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata" });
-  if (t < now) return "Live now";
-  const d = day(t) === day(now) ? "Today" : day(t) === day(new Date(now.getTime() + 864e5)) ? "Tomorrow" : t.toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short" });
-  return `${d} · ${ist(t, { hour12: false })} IST`; };
-function fixture(n, k) {
-  const [a, b] = n.t.split(" v "), by = x => n.o.find(o => o.name === x) || { name: x, prob: 0 };
-  const draw = n.o.find(o => /^draw/i.test(o.name)), row = [by(a), ...(draw ? [draw] : []), by(b)];
-  return `<a class="fx" data-k="${k}" href="${esc(n.u)}" target="_blank" rel="noopener"><div class="when"><b>${esc(n.c || "")}</b><span>${kick(n.st)}</span></div>
-<div class="vs">${n.f ? `<span class="star" title="Someone you follow">★</span>` : ""}${named(a)}<em>v</em>${named(b)}</div><div class="three">${row.map((o, i) => `<i class="${i === 0 ? "h" : i === row.length - 1 ? "w" : "x"}" style="flex:${Math.max(1, o.prob)}"></i>`).join("")}</div>
-<div class="odds">${row.map(o => `<span>${esc(/^draw/i.test(o.name) ? "Draw" : k === "tennis" ? o.name.split(" ").pop() : o.name)} <b>${pc(o.prob)}</b></span>`).join("")}</div></a>`;
-}
-
-// ---- currents: a strip from yesterday's level (dashed) to today's
-function current(c) {
-  const f = c.o[0].prob, d = f - c.p;
-  return `<a class="cur" data-k="${esc(c.k)}" href="${esc(c.u)}" target="_blank" rel="noopener"><div class="tg"><span>${esc(LABEL[c.k] || "")}</span><span>${esc(c.s)}</span></div>${added(c) ? `<div class="cad">${added(c)}</div>` : ""}
-<div class="t">${esc(tidy(c.t))}</div>${binary(c) ? "" : `<div class="who">${esc(favName(c))}${nlTag(c)}</div>`}
-<div class="fr"><s>${pc(c.p)}</s><span class="ar">→</span><b>${pc(f)}</b><em class="d ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)}</em></div>
-<div class="strip"><i style="width:${Math.max(2, f)}%"></i><u style="left:${Math.max(1, Math.min(99, c.p))}%"></u></div></a>`;
-}
-
-// A subject's first three markets: the wide card on its own row, then the others sharing the next row equally, so no
-// row is left with an empty column. A card alone in its row is the wide card: a full-width card always looks like one.
-const cards3 = (list, wide) => { const w = list.filter(wide), rest = list.filter(c => !wide(c));
-  return [w, rest].filter(x => x.length).map(x => `<div class="grid">${x.map(c => card(c, x === w || x.length === 1, true)).join("")}</div>`).join(""); };
-function paint() {
-  // Showing Everything, a market or match already on the tide board isn't repeated in its subject below (each
-  // subject's own page still shows all of its markets).
-  const onBoard = new Set(filter === "all" ? (D.board || []).map(c => c.u) : []), fresh = list => (list || []).filter(c => !onBoard.has(c.u));
-  $("#areas").innerHTML = (D.areas || []).map(a => {
-    const tops = (a.id === "misc" ? (D.misc?.length ? [{ id: "misc", label: "Trending anyway", items: D.misc }] : []) : D.topics.filter(t => t.area === a.id))
-      .map(t => ({ ...t, items: fresh(t.items), next: fresh(t.next) })).filter(t => t.items.length || t.next.length);
-    if (!tops.length || (filter !== "all" && filter !== a.id)) return "";
-    // The area's busiest market leads as the one wide card; a subject heading only where the area has several subjects.
-    const all = tops.flatMap(t => t.items), lead = all.reduce((m, c) => (!m || (c.v || 0) > (m.v || 0) ? c : m), null), heads = tops.length > 1;
-    return `<section class="wrap area panel" id="a-${a.id}" data-a="${a.id}" aria-labelledby="h-${a.id}"><div class="sh"><h2 id="h-${a.id}">${icon("a:" + a.id)}${esc(a.label)}${AREA_HI[a.id] ? `<span class="dev" lang="hi"><i>${AREA_HI[a.id]}</i></span>` : ""}</h2></div>${tops.map(t => {
-      const items = t.items.includes(lead) ? [lead, ...t.items.filter(c => c !== lead)] : t.items;
-      return `${heads ? `<div class="sub" data-k="${t.id}">${icon("t:" + t.id)}${esc(t.label)}<span>${[t.items.length ? `${t.items.length} market${t.items.length > 1 ? "s" : ""}` : "", t.next.length ? `${t.next.length} coming up` : ""].filter(Boolean).join(" · ")}</span></div>` : ""}${t.next.length ? `<div class="next">${t.next.map(n => fixture(n, t.id)).join("")}</div>` : ""}${cards3(items.slice(0, 3), c => c === lead && all.length > 2)}${items.length > 3 ? `<div class="minis">${items.slice(3).map(mini).join("")}</div>` : ""}`;
-    }).join("")}</section>`;
-  }).join("");
-  const on = id => filter === "all" || filter === id;
-  $("#worldsec").hidden = !on("flow") || !D.world?.length;
-  $("#movesec").hidden = !on("moves");
-  $("#howsec").hidden = filter !== "all";
-  // Favourites: every must-have (★) and every market about someone followed, from all subjects, strongest first.
-  const favs = favList();
-  $("#favsec").hidden = filter !== "fav";
-  $("#favs").innerHTML = filter !== "fav" ? "" : favs.length ? `<div class="grid">${favs.slice(0, 6).map(c => card(c)).join("")}</div>${favs.length > 6 ? `<div class="minis">${favs.slice(6).map(mini).join("")}</div>` : ""}` : `<p style="color:var(--muted)">None of your favourites is trading just now.</p>`;
-  document.querySelectorAll(".chip").forEach(b => { b.setAttribute("aria-pressed", b.dataset.a === filter); b.classList.remove("here"); });
-  spy();
-}
-const favList = () => { const seen = new Set(); return D.topics.flatMap(t => t.items).filter(c => (c.m || c.f) && !seen.has(c.u) && seen.add(c.u)).sort((a, b) => (b.m || 0) - (a.m || 0) || (b.v || 0) - (a.v || 0)); };
-// Opening a page: remember it, give it its address, draw it, and bring its top into view below the board.
-function go(id, push = true) {
-  filter = id; store.set("cons-area", id);
-  const h = id === "all" ? "" : `#${HASH[id] || id}`;
-  if (push && location.hash !== h) history.pushState(null, "", h || location.pathname);
-  paint();
-  const t = document.querySelector("main"); if (t && t.getBoundingClientRect().top > 80 || id !== "all") t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-}
-addEventListener("popstate", () => { filter = fromHash() || "all"; paint(); });
-// While everything is shown, the top bar marks the section being read: the last one whose top has passed the bar.
-function spy() {
-  if (filter !== "all" || !D) return;
-  let cur = null;
-  for (const sec of document.querySelectorAll("main .panel:not([hidden])")) if (sec.getBoundingClientRect().top <= 90) cur = sec.dataset.a;
-  document.querySelectorAll(".chip").forEach(b => { const h = b.dataset.a === cur; if (h !== b.classList.contains("here")) { b.classList.toggle("here", h); if (h) { const r = $("#chips"); r.scrollTo?.({ left: b.offsetLeft - r.clientWidth / 3, behavior: "smooth" }); } } });
-}
-{ let q = 0; addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(() => { q = 0; spy(); }); }, { passive: true }); }
-
-// The next automatic update comes from the server (next_at); the page picks it up by itself.
-// An old reading is normal after a quiet spell (readings are taken only while someone is looking): the first visit
-// gets the last one at once while a new one is read, a few seconds. So "last good reading" shows only when something
-// really is wrong: the server couldn't be reached, or six asks in a row (two minutes of asking) still found the new
-// reading on its way. Asks are counted, not minutes, so a tab left in the background or a sleeping laptop never counts.
-let askFailed = false, waits = 0;
-const stuck = () => askFailed || waits >= 6;
-const track = d => { askFailed = false; waits = d.updating ? waits + 1 : 0; };
-function readingHTML(d) {
-  const next = Date.parse(d.next_at || 0) || Date.parse(d.generated_at) + 15 * 60 * 1000, late = d.updating || next <= Date.now();
-  return `<div class="clock">${ist(Date.now())}<small>IST</small></div>
-<div class="upd">Markets read at <b>${ist(d.generated_at)}</b> · ${late ? `<span class="now"><i></i>updating now</span>` : `next update <b>${ist(next)}</b>`}</div>
-${Date.now() - Date.parse(d.generated_at) > 3 * 36e5 && stuck() ? `<div class="stale">This is the last good reading, from ${esc(new Date(d.generated_at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))} IST. A new one hasn't come through yet; the page keeps trying.</div>` : ""}
-<div class="src">${d.sources.map(s => `<span class="${s.ok ? "" : s.pending ? "wait" : "off"}" title="${s.ok ? s.count + " markets read" : s.pending ? "Being read now; it will appear at the next update" : "Unavailable just now"}"><i></i>${mark(s.name)}${esc(s.name)}${s.pending ? " · coming" : ""}</span>`).join("")}</div>`;
-}
-
-// Before a reading is repainted, remember each gauge's level; afterwards start each from there, so the water moves.
-const levels = () => { const m = {}; document.querySelectorAll("[data-u]").forEach(e => { m[e.dataset.u] = e.style.getPropertyValue("--pv"); }); return m; };
-function flow(old) {
-  const els = [...document.querySelectorAll("[data-u]")].filter(e => old[e.dataset.u] && old[e.dataset.u] !== e.style.getPropertyValue("--pv"));
-  const to = els.map(e => e.style.getPropertyValue("--pv"));
-  els.forEach(e => { e.style.transition = "none"; e.style.setProperty("--pv", old[e.dataset.u]); });
-  void document.body.offsetHeight;
-  els.forEach((e, i) => { e.style.transition = ""; e.style.setProperty("--pv", to[i]); });
-}
-let firstPaint = true;
-// The marks may arrive after the first paint: then draw the board and sections again, once.
-window.onAndaazaLogos = () => { MARKS.clear(); if (D) { $("#reading").innerHTML = readingHTML(D); $("#board").innerHTML = board(); paint(); if (posterOn) showPoster(true); } };
-function render(d) {
-  const old = D ? levels() : null;
-  D = d;
-  for (const t of d.topics) { AREA[t.id] = t.area; LABEL[t.id] = t.label; }
-  $("#reading").innerHTML = readingHTML(d);
-  $("#board").innerHTML = board();
-  $("#board").classList.toggle("rise", firstPaint); firstPaint = false;
-  $("#moves").innerHTML = d.movers.length ? d.movers.slice(0, 10).map(current).join("") : `<p style="color:var(--muted)">Nothing has moved much today.</p>`;
-  const present = (d.areas || []).filter(a => (a.id === "misc" ? d.misc?.length : d.topics.some(t => t.area === a.id)));
-  const pages = ["all", ...(favList().length ? ["fav"] : []), ...(d.movers.length ? ["moves"] : []), ...(d.world?.length ? ["flow"] : []), ...present.map(a => a.id)];
-  if (!pages.includes(filter)) filter = "all";
-  const chipOf = id => id === "all" ? "Everything" : id === "fav" ? `<span aria-hidden="true">★</span>Favourites` : id === "moves" ? `${icon("a:moves")}Currents` : id === "flow" ? `${icon("a:globe")}Where the money is` : `${icon("a:" + id)}${esc(present.find(a => a.id === id).label)}`;
-  $("#chips").innerHTML = pages.map(id => `<button class="chip" data-a="${id}" aria-pressed="false">${chipOf(id)}</button>`).join("");
-  $("#world").innerHTML = (d.world || []).map((c, i) => `<a class="wr" data-k="${esc(c.k)}" style="--pv:${lvl(c.o[0].prob)}" href="${esc(c.u)}" target="_blank" rel="noopener"><span class="n">${i + 1}</span><span class="q">${esc(tidy(c.t))}<small>${added(c) ? `${added(c)} · ` : ""}${nlTag(c)}${exch(c)} · ${money(c.v)} today${c.a?.length ? " · " + c.a.map(x => `${x.source} ${pc(x.prob)}`).join(", ") : ""}${moveShort(c) ? ` · ${moveShort(c)}` : ""}</small></span><span class="p">${pc(c.o[0].prob)}<small>${esc(favName(c))}</small></span></a>`).join("");
-  paint();
-  if (old) requestAnimationFrame(() => flow(old));
-  if (posterOn) showPoster(true);
-}
-// Every half minute: the clock, and each "Added … ago" (counted from now, the time shown on the clock).
-setInterval(() => { if (D) { $("#reading").innerHTML = readingHTML(D); const c = $("#pv .reading"); if (c) c.innerHTML = readingHTML(D);
-  document.querySelectorAll(".added time[datetime]").forEach(t => { t.textContent = `Added ${ago(Date.parse(t.getAttribute("datetime")))}`; }); } }, 30 * 1000);
-$("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) go(b.dataset.a); });
-// The top bar stays out of the way over the header, and slides in once the header's buttons (Poster, the look) have
-// scrolled out of view, so they are always in reach.
-try { new IntersectionObserver(([e]) => $("#topbar").classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "0px" }).observe($(".mast .ctl")); } catch { $("#topbar").classList.add("on"); }
-$(".brand").addEventListener("click", e => { e.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); });
-
-// The definition's speaker: the device's own voice, Hindi if it has one (अंदाज़ा), else English read phonetically.
-{
-  const b = $("#say");
-  if ("speechSynthesis" in window && b) {
-    b.hidden = false; b.innerHTML = icon("u:speak");
-    b.addEventListener("click", () => {
-      try {
-        speechSynthesis.cancel();
-        const v = speechSynthesis.getVoices(), hi = v.find(x => /^hi/i.test(x.lang)), en = v.find(x => /^en-IN/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang));
-        const u = new SpeechSynthesisUtterance(hi ? "अंदाज़ा" : "un-daa-zaa"); u.lang = hi ? hi.lang : "en-IN"; u.voice = hi || en || null; u.rate = 0.85;
-        u.onstart = () => b.classList.add("on"); u.onend = u.onerror = () => b.classList.remove("on");
-        speechSynthesis.speak(u);
-      } catch {}
-    });
-    try { speechSynthesis.getVoices(); } catch {}
+const withNow = (pts, c, o) => (pts && pts.length ? [...pts.filter(p => p[0] * 1000 < Date.parse(D.generated_at)).map(p => [p[0] * 1000, p[1]]), [Date.parse(D.generated_at), o.prob]] : null);
+const spark = (c, w, h, o = c.o[0]) => `<span class="sk" data-sk="${esc(o.h || "")}" data-u="${esc(c.id)}" data-o="${esc(o.name)}" data-w="${w}" data-h="${h}">${sparkSVG(SP.has(o.h) ? withNow(SP.get(o.h), c, o) : null, w, h)}</span>`;
+function fillSparks() { $$(".sk[data-sk]").forEach(el => { const k = el.dataset.sk, c = BY[el.dataset.u]; if (!k || !SP.has(k) || !c) return; const o = c.o.find(x => x.name === el.dataset.o) || c.o[0];
+  el.innerHTML = sparkSVG(withNow(SP.get(k), c, o), +el.dataset.w, +el.dataset.h); el.removeAttribute("data-sk"); }); }
+async function loadSparks(keys) {
+  keys = [...new Set(keys.filter(k => k && !SP.has(k)))].sort(); if (!keys.length) return;
+  for (let i = 0; i < keys.length; i += 90) {
+    const part = keys.slice(i, i + 90);
+    try { const j = await fetch(`/api/history?r=SPARK&h=${encodeURIComponent(part.join(","))}`).then(r => r.json()); for (const k of part) SP.set(k, j.data?.[k] || []); fillSparks(); } catch {}
   }
 }
-// Three looks: Day, Night and Retro (an old printed tide almanac). The button cycles through them and names the next.
-// Retro's fonts load only when Retro is chosen.
-const root = document.documentElement, tbs = [...document.querySelectorAll(".js-theme")];
-const LOOKS = ["light", "dark", "retro"], NEXT = { light: ["u:moon", "Night"], dark: ["u:retro", "Retro"], retro: ["u:sun", "Day"] };
-const look = () => (LOOKS.includes(root.dataset.theme) ? root.dataset.theme : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-const retroFonts = () => { if (look() !== "retro" || $("#retrofonts")) return; const l = document.createElement("link"); l.id = "retrofonts"; l.rel = "stylesheet";
-  l.href = "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap"; document.head.appendChild(l); };
-const lbl = () => { const [i, t] = NEXT[look()]; for (const b of tbs) { b.innerHTML = `${icon(i)}<span class="t">${t}</span>`; b.title = b.ariaLabel = `Switch to ${t}`; } };
-for (const b of tbs) b.addEventListener("click", () => { root.dataset.theme = LOOKS[(LOOKS.indexOf(look()) + 1) % 3]; store.set("cons-theme", root.dataset.theme); retroFonts(); lbl(); document.fonts?.ready.then(() => { fitPoster?.(); }); });
-retroFonts(); lbl();
+const sparkAll = () => { if (!D || spFor === D.generated_at) return; spFor = D.generated_at; SP.clear(); loadSparks(M.map(sparkKey)); };
 
-// Live while open: ask again when the server says the next reading is due (next_at), and in any case every fifteen
-// minutes while the tab is visible. The answer is always the saved reading, so it comes back in a moment.
-// This device also keeps the last reading it showed: if the server is slow (over a second and a half) or down, that
-// is shown at once, and replaced as soon as a newer one arrives. A failed ask backs off to a minute.
+// ---- rows
+const sw = () => matchMedia("(min-width:1000px)").matches;
+function row(c) {
+  const o = c.o, d = today(c), two = binary(c)
+    ? `<span class="ld">${c.match ? esc(ends(c)) : "Chance of yes"}</span><span class="x">${money(c.v)} today</span>`
+    : c.match ? `<span class="ld">${esc(ends(c))}${c.c ? ` · ${esc(c.c)}` : ""}</span><span>${esc(o[0].name)} ${pc(o[0].prob)}</span>`
+    : `<span class="ld">${esc(o[0].name)}</span>${o[1] ? `<span>${esc(o[1].name)} ${pc(o[1].prob)}</span>` : ""}<span class="x">${money(c.v)} today</span>`;
+  return `<a class="row" href="#m-${c.id}">${tile(c)}<span class="q"><b>${c.m || c.f ? `<span class="star" aria-label="Must-have or followed">★</span> ` : ""}${esc(tidy(c.t))}</b><small>${newTag(c)}${nlTag(c)}${two}</small></span>${spark(c, sw() ? 84 : 44, 24)}<span class="v"><b>${pc(o[0].prob)}</b>${chg(d)}</span></a>`;
+}
+const grp = list => `<div class="grp">${list.length ? list.map(row).join("") : `<p class="empty">Nothing here today.</p>`}</div>`;
+const rr = (c, i, kind) => { const { d, w } = shift(c), dd = kind === "v" ? null : d;
+  return `<a class="rr" href="#m-${c.id}"><i>${i + 1}</i><span>${esc(tidy(c.t))}</span><b>${pc(c.o[0].prob)}<small class="${kind === "v" ? "fl" : dd > 0 ? "up" : "dn"}">${kind === "v" ? money(c.v) : `${dd > 0 ? "▲" : "▼"} ${Math.abs(Math.round(dd))}${w === "in a day" ? "" : ` ${w}`}`}</small></b></a>`; };
+
+// ---- navigation: categories across the top (Trending, Moving, New, Most traded | the areas | Matches, Following),
+// an area's subjects as chips. Every page has an address (#moving, #sport, #sport/football, #m-<market>); the old
+// ones (#currents, #favourites, #where-the-money-is) still work. A phone also has a tab bar at the thumb.
+const VIEW_LABEL = { trending: "Trending", moving: "Moving", new: "New", traded: "Most traded", matches: "Matches", following: "Following" };
+const OLD = { currents: "moving", favourites: "following", "where-the-money-is": "traded", all: "trending", everything: "trending" };
+let st = { cat: "trending", topic: null, q: "" };
+const parse = h => { h = decodeURIComponent(h || "").replace(/^#/, ""); if (h.startsWith("m-")) return { market: h.slice(2) };
+  const [a, t] = h.split("/"); const cat = OLD[a] || a || "trending"; return { cat, topic: t || null }; };
+const hashOf = (cat, topic) => (cat === "trending" && !topic ? "" : `#${cat}${topic ? "/" + topic : ""}`);
+function cats() {
+  const areas = (D?.areas || []).filter(a => inArea(a.id).length || matchesOf(a.id).length);
+  const c = [["trending", "Trending"], ["moving", "Moving"], ["new", "New"], ["traded", "Most traded"], "|", ...areas.map(a => [a.id, a.label]), "|", ["matches", "Matches"], ["following", "★ Following"]];
+  $("#cats").innerHTML = c.map(x => x === "|" ? `<span class="sep"></span>` : `<button data-cat="${x[0]}" aria-pressed="${st.cat === x[0] && !st.q}">${esc(x[1])}</button>`).join("");
+  $("#cats [aria-pressed=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("#bn").innerHTML = [["trending", "Home", '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/>'], ["moving", "Moving", '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'], ["search", "Search", '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'], ["following", "Following", '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>']]
+    .map(([v, l, d]) => `<button data-bn="${v}" aria-pressed="${st.cat === v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${l}</button>`).join("");
+}
+const chips = area => { const ts = D.topics.filter(t => t.area === area && (t.items.length || (t.next || []).length)); return ts.length > 1 ? `<div class="chips">${[[null, "All"], ...ts.map(t => [t.id, t.label])].map(([id, l]) => `<button data-topic="${id ?? ""}" data-area="${area}" aria-pressed="${(st.topic || "") === (id ?? "")}">${esc(l)}</button>`).join("")}</div>` : ""; };
+const head = (title, extra = "", hi = "") => `<div class="sec-h"><h2>${esc(title)}${hi ? `<span class="hi" lang="hi">${hi}</span>` : ""}</h2>${extra}</div>`;
+function home() {
+  const L = $("#list"); let h = "";
+  const following = () => M.filter(m => m.m || m.f).sort((a, b) => (a.match ? 1 : 0) - (b.match ? 1 : 0) || (b.v || 0) - (a.v || 0));
+  if (st.q) { const r = search(st.q); h = head(`Results for “${st.q}”`, `<span class="fl">${r.length} market${r.length === 1 ? "" : "s"}</span>`) + grp(r.slice(0, 60)); }
+  else if (st.cat === "trending") {
+    const onBoard = new Set(V.board);
+    // The Trending tab already names this page: the board starts right under it.
+    h = `<div style="height:14px"></div>` + grp(V.board) + `<div class="cols">${(D.areas || []).map(a => { const ms = inArea(a.id).filter(m => !onBoard.has(m)).slice(0, 5);
+      return ms.length ? `<section>${head(a.label, `<button data-cat="${a.id}">See all</button>`, AREA_HI[a.id])}${grp(ms)}</section>` : ""; }).join("")}</div>`;
+  } else if (st.cat === "moving") h = head("Moving") + `<p class="sec-p">Moves of four points or more in a day, on prices traders agree on.</p>` + grp(V.movers);
+  else if (st.cat === "new") { const n = M.filter(m => addedAt(m) && !m.match).sort((a, b) => addedAt(b) - addedAt(a)).slice(0, 30);
+    h = head("New") + `<p class="sec-p">The markets most recently added to Andaaza.</p>` + grp(n); }
+  else if (st.cat === "traded") h = head("Most traded") + `<p class="sec-p">The most money traded in the last 24 hours, anywhere. Single matches and excluded subjects never enter.</p>` + grp(V.traded);
+  else if (st.cat === "matches") h = head("Matches") + `<p class="sec-p">Within the next 7 days, with a side followed or a name worth watching.</p>` + grp(matchesOf().sort((a, b) => Date.parse(a.st) - Date.parse(b.st)));
+  else if (st.cat === "following") h = head("Following") + `<p class="sec-p">Must-haves (★) and everyone followed, from every subject.</p>` + grp(following());
+  else { const a = areaOf(st.cat); if (!a) { st.cat = "trending"; return home(); }
+    const ts = a.id === "misc" ? [{ id: null, label: "" }] : D.topics.filter(t => t.area === a.id && (!st.topic || t.id === st.topic));
+    h = head(st.topic ? topicLabel(st.topic) : a.label, "", st.topic ? "" : AREA_HI[a.id]) + (a.note ? `<p class="sec-p">${esc(a.note)}</p>` : "") + chips(a.id) + ts.map(t => {
+      const items = a.id === "misc" ? inArea("misc") : inArea(a.id, t.id), mt = a.id === "misc" ? [] : matchesOf(a.id, t.id), sub = ts.length > 1;
+      return items.length || mt.length ? `${sub ? `<div class="sub-h">${esc(t.label)}</div>` : ""}${items.length ? grp(items) : ""}${mt.length ? `<div class="sub-h">${sub ? "" : ""}Coming up${sub ? ` · ${esc(t.label)}` : ""}</div>${grp(mt)}` : ""}` : ""; }).join("") || grp([]);
+  }
+  L.innerHTML = h;
+  $("#side").innerHTML = `<section class="rail"><h3>Moving now <button data-cat="moving">All</button></h3>${V.movers.slice(0, 6).map((m, i) => rr(m, i, "d")).join("") || `<p>Nothing has moved much today.</p>`}</section>
+<section class="rail"><h3>Most traded today <button data-cat="traded">All</button></h3>${V.traded.slice(0, 6).map((m, i) => rr(m, i, "v")).join("")}</section>`;
+}
+function paint() { if (!D) return; cats(); home(); fillSparks(); }
+function go(cat, topic = null, push = true) {
+  st = { cat, topic, q: "" }; $("#sq").value = ""; const h = hashOf(cat, topic);
+  if (push && location.hash !== h) history.pushState(null, "", h || location.pathname); store.set("az-cat", cat === "trending" || cat === "following" || cat === "moving" ? cat : "");
+  closeMarket(); paint(); scrollTo({ top: 0 });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-topic]"); if (t) { e.preventDefault(); go(t.dataset.area || st.cat, t.dataset.topic || null); return; }
+  const c = e.target.closest("[data-cat]"); if (c) { e.preventDefault(); go(c.dataset.cat); return; }
+  const b = e.target.closest("[data-bn]"); if (b) { if (b.dataset.bn === "search") { $("#so").hidden = false; $("#sq2").focus(); } else go(b.dataset.bn); return; }
+  if (e.target.closest("#so a")) { $("#so").hidden = true; }
+});
+$("#sox").onclick = () => { $("#so").hidden = true; };
+$("#sq").oninput = e => { st.q = e.target.value.trim(); paint(); };
+$("#sq2").oninput = e => { const r = search(e.target.value); $("#sr").innerHTML = e.target.value.trim() ? (r.length ? grp(r.slice(0, 40)) : `<p>Nothing matches “${esc(e.target.value)}”.</p>`) : ""; fillSparks(); };
+addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) { e.preventDefault(); if ($("#sq").offsetParent) $("#sq").focus(); else { $("#so").hidden = false; $("#sq2").focus(); } }
+  if (e.key === "Escape") { if (!$("#dp").hidden) back(); else if (!$("#so").hidden) $("#so").hidden = true; }
+});
+
+// ---- the full chart: up to four contenders over one time scale. A pointer or finger across it shows that moment
+// for every line (the legend above follows it); vertical swipes still scroll the page.
+const HC = new Map();
+const hist = (keys, r) => { const u = `/api/history?r=${r}&h=${encodeURIComponent(keys.join(","))}`; if (!HC.has(u)) HC.set(u, fetch(u).then(x => x.json()).then(j => j.data || {}).catch(() => (HC.delete(u), null))); return HC.get(u); };
+function chart(el, c, S, opt) {
+  const draw = () => {
+    const W = Math.max(260, el.clientWidth - 14), H = Math.round(Math.min(340, Math.max(200, W * 0.42))), padL = 4, padR = 44, padT = 14, padB = 26;
+    if (!S.length) { el.innerHTML = `<div class="nochart">${esc(opt.empty)}</div>`; return; }
+    const t0 = Math.min(...S.map(x => x.s[0][0])), t1 = Math.max(...S.map(x => x.s.at(-1)[0])), all = S.flatMap(x => x.s.map(p => p[1]));
+    let lo = Math.max(0, Math.floor((Math.min(...all) - 4) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 4) / 10) * 10); if (hi - lo < 20) { hi = Math.min(100, lo + 20); lo = Math.max(0, hi - 20); }
+    const X = t => padL + ((t - t0) / (t1 - t0 || 1)) * (W - padL - padR), Y = p => padT + (1 - (p - lo) / (hi - lo)) * (H - padT - padB);
+    const step = hi - lo > 60 ? 25 : hi - lo > 30 ? 10 : 5, ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+    const span = t1 - t0, fmt = span <= 2 * 864e5 ? ist : span <= 400 * 864e5 ? t => day(t) : t => new Date(t).toLocaleDateString("en-GB", { ...TZ, month: "short", year: "2-digit" });
+    const xt = [0, 1, 2, 3].map(i => t0 + (span * (i + 0.5)) / 4);
+    el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Price history: ${esc(tidy(c.t))}">
+${ticks.map(v => `<line class="g" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="yl" x="${W - padR + 8}" y="${Y(v) + 4}">${v}%</text>`).join("")}
+${xt.map(t => `<text class="xl" x="${X(t)}" y="${H - 6}" text-anchor="middle">${fmt(t)}</text>`).join("")}
+${S.map(x => `<path class="ln c${x.i + 1}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${x.i + 1}" r="3.5" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
+<g class="scrub" visibility="hidden"><line class="sv" y1="${padT}" y2="${H - padB}"/>${S.map(x => `<circle class="sp c${x.i + 1}" r="4.5"/>`).join("")}<text class="st" y="${padT - 3}"></text></g>
+<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>`;
+    const svg = el.querySelector("svg"), g = svg.querySelector(".scrub"), line = g.querySelector(".sv"), dots = g.querySelectorAll(".sp"), lab = g.querySelector(".st");
+    const at = (s, t) => { let best = s[0]; for (const p of s) { if (p[0] <= t) best = p; else break; } return best; };
+    const move = ev => {
+      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * W; if (x < padL - 4 || x > W - padR + 6) return;
+      const t = t0 + ((Math.max(padL, Math.min(x, W - padR)) - padL) / (W - padL - padR)) * span, vals = S.map(z => ({ i: z.i, p: at(z.s, t)[1] }));
+      g.setAttribute("visibility", "visible"); line.setAttribute("x1", X(t)); line.setAttribute("x2", X(t));
+      vals.forEach((v, j) => { dots[j].setAttribute("cx", X(t)); dots[j].setAttribute("cy", Y(v.p)); });
+      lab.textContent = span <= 8 * 864e5 ? `${when(t)} IST` : day(t, true); const lw = lab.textContent.length * 6.4; lab.setAttribute("x", Math.min(Math.max(X(t) - lw / 2, padL), W - padR - lw));
+      opt.onScrub(vals, t);
+    };
+    const leave = () => { g.setAttribute("visibility", "hidden"); opt.onScrub(null); };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", leave); svg.addEventListener("pointercancel", leave);
+    svg.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") setTimeout(leave, 1500); });
+  };
+  draw(); let rw = el.clientWidth;
+  try { const ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - rw) > 8) { rw = el.clientWidth; draw(); } }); ro.observe(el); return ro; } catch { return null; }
+}
+
+// ---- a market's page: picture and question, its move and age, a legend that follows the scrubber, the chart with
+// its ranges, every contender in a table, where the prices come from, and more from the same subject.
+let navd = false, ro = null, openId = null;
+function openMarket(id) {
+  const c = BY[id]; if (!c) return false; openId = id;
+  const dp = $("#dp"), names = (binary(c) ? c.o.slice(0, 1) : c.o.slice(0, 4)), more = c.o.length > 8, area = areaOf(c.area);
+  const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${i < 4 ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span>${chg(o.p != null ? o.prob - o.p : null)}<b class="dt-op">${pc(o.prob)}</b></div>`;
+  const facts = () => [`${money(c.v)} today`, c.V ? `${money(c.V)} traded in all` : "", ends(c)].filter(Boolean).join(" · ");
+  const rel = M.filter(x => x !== c && x.k === c.k && !x.match).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 6);
+  dp.innerHTML = `<div class="dt">
+<nav class="dt-crumb"><button class="dt-back" id="dtb" aria-label="Back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>${area ? `<a href="#${area.id}" data-cat="${area.id}">${esc(area.label)}</a>` : ""}${TOPIC[c.k] && area?.id !== "misc" ? `<span>›</span><a href="#${area.id}/${c.k}" data-topic="${c.k}" data-area="${area.id}">${esc(topicLabel(c.k))}</a>` : ""}</nav>
+<div class="dt-main">
+<header class="dt-head">${tile(c)}<h1>${c.m || c.f ? `<span class="star" aria-label="Must-have or followed">★</span> ` : ""}${esc(tidy(c.t))}</h1></header>
+<div class="dt-meta">${moved(c)}${nlTag(c)}${added(c)}</div>
+<div class="dt-legend${binary(c) ? " one" : ""}" id="dlg">${binary(c) ? `<span><b data-l="0">${pc(c.o[0].prob)}</b> chance</span>` : names.map((o, i) => `<span><i class="sw c${i + 1}"></i>${esc(o.name)} <b data-l="${i}">${pc(o.prob)}</b></span>`).join("")}</div>
+<div class="dt-chart" id="dch"><div class="nochart">Loading the history…</div></div>
+<div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${["1D", "1W", "1M", "ALL"].map(r => `<button data-r="${r}" aria-pressed="${r === "1W"}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
+${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>Today</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
+<p class="dt-src">Prices from <b>${esc(c.s)}</b>${c.s === "Manifold" ? " (play money)" : ""}${c.a?.length ? `; also ${c.a.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.source)} ${pc(x.prob)}</a>`).join(", ")}` : ""}. The exchange's own page has the full rules. <a href="${esc(c.u)}" target="_blank" rel="noopener">Open on ${esc(c.s)} ↗</a></p>
+</div>
+<aside class="dt-side"><h3>More in ${esc(topicLabel(c.k) || area?.label || "this subject")}</h3>${rel.map(x => `<a class="dt-rel" href="#m-${x.id}">${tile(x)}<span>${esc(tidy(x.t))}</span><b>${pc(x.o[0].prob)}</b></a>`).join("") || `<p class="fl">Nothing else here today.</p>`}</aside>
+</div>`;
+  dp.hidden = false; document.body.style.overflow = "hidden"; dp.scrollTop = 0; document.title = `${tidy(c.t)} · Andaaza`;
+  $("#dtb").onclick = back;
+  $("#dsm")?.addEventListener("click", e => { dp.querySelectorAll(".dt-more").forEach(x => x.classList.remove("dt-more")); e.target.remove(); });
+  const keys = names.map(o => o.h).filter(Boolean), lg = i => dp.querySelector(`[data-l="${i}"]`);
+  const scrub = (v, t) => { if (!v) { names.forEach((o, i) => { const e = lg(i); if (e) e.textContent = pc(o.prob); }); $("#dwh").textContent = facts(); return; }
+    v.forEach(x => { const e = lg(x.i); if (e) e.textContent = pc(x.p); }); $("#dwh").textContent = `${when(t)} IST`; };
+  const show = async r => {
+    if (openId !== id) return; ro?.disconnect(); ro = null;
+    const el = $("#dch"); if (!keys.length) { ro = chart(el, c, [], { empty: c.s === "Manifold" ? `Manifold's history isn't read here.${c.p != null ? ` A day ago it stood at ${pc(c.p)}.` : ""}` : "No price history for this market.", onScrub: scrub }); return; }
+    const data = await hist(keys, r); if (openId !== id || $("#dp").hidden) return;
+    const S = data ? names.map((o, i) => ({ i, s: withNow(data[o.h], c, o) || [] })).filter(x => x.s.length > 1) : [];
+    ro = chart(el, c, S, { empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
+  };
+  dp.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { dp.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", x === b)); show(b.dataset.r); });
+  show("1W");
+  fillSparks();
+  return true;
+}
+function closeMarket() { if ($("#dp").hidden) return; ro?.disconnect(); ro = null; openId = null; $("#dp").hidden = true; $("#dp").innerHTML = ""; document.body.style.overflow = ""; document.title = "Andaaza"; }
+function back() { if (navd) { navd = false; history.back(); } else { history.replaceState(null, "", hashOf(st.cat, st.topic) || location.pathname); closeMarket(); } }
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#m-"]'); if (!a) return; e.preventDefault(); const id = a.getAttribute("href").slice(3);
+  if (!BY[id]) return; $("#so").hidden = true; const inside = !$("#dp").hidden; history[inside ? "replaceState" : "pushState"](null, "", `#m-${id}`); if (!inside) navd = true; openMarket(id); });
+function route(first) {
+  const r = parse(location.hash);
+  if (r.market) { if (!openMarket(r.market) && D) { history.replaceState(null, "", location.pathname); closeMarket(); } if (first) paint(); return; }
+  closeMarket(); navd = false;
+  const cat = r.cat === "trending" && first && !location.hash ? store.get("az-cat") || "trending" : r.cat;
+  st = { cat, topic: r.topic, q: st.q }; paint(); if (!first) scrollTo({ top: 0 });
+}
+addEventListener("popstate", () => route(false));
+
+// ---- the reading: shown at once from the server, or from this device's last copy if the server is slow (1.5 s) or
+// down; asked again when the next quarter-hour reading is due. "Last good reading" only when something really failed
+// (the server unreachable, or six asks in a row still waiting), never just because a reading is old after a quiet night.
+let askFailed = false, waits = 0, nextT, firstRoute = true;
+const stuck = () => askFailed || waits >= 6;
+const track = d => { askFailed = false; waits = d.updating ? waits + 1 : 0; };
+function status() {
+  if (!D) return;
+  const next = Date.parse(D.next_at || 0) || Date.parse(D.generated_at) + 15 * 6e4, late = D.updating || next <= Date.now(), off = (D.sources || []).filter(s => !s.ok && !s.pending);
+  const tip = (D.sources || []).map(s => `${s.name}: ${s.ok ? `${s.count} markets read` : s.pending ? "being read, it joins at the next update" : "unavailable just now"}${s.kind === "play money" ? " (play money)" : ""}`).join("\n");
+  $("#rd").title = tip;
+  $("#rd").innerHTML = `<span class="dot${late ? " wait" : off.length ? " off" : ""}"></span><span class="txt">Read ${ist(D.generated_at)} IST · ${late ? "updating now" : `next ${ist(next)}`}${off.length ? ` · ${off.map(s => s.name).join(", ")} unavailable` : ""}</span>`;
+  const old = Date.now() - Date.parse(D.generated_at) > 3 * 36e5 && stuck();
+  $("#note").innerHTML = old ? `<p class="notice">This is the last good reading, from ${esc(when(D.generated_at))} IST. A new one hasn't come through yet; the page keeps trying.</p>` : "";
+}
+function render(d) {
+  const same = D && D.generated_at === d.generated_at;
+  D = d; V = index(d); window.onAndaazaLogos = () => { CODES.clear(); paint(); if (openId) openMarket(openId); };
+  status();
+  if (firstRoute) { firstRoute = false; route(true); } else { paint(); if (openId && !same) { const y = $("#dp").scrollTop; if (openMarket(openId)) $("#dp").scrollTop = y; } }
+  sparkAll();
+}
+window.onAndaazaLogos = () => { CODES.clear(); if (D) paint(); };
 const KEEP = "andaaza-last";
 const keep = d => { try { localStorage.setItem(KEEP, JSON.stringify(d)); } catch {} };
-const kept = (() => { try { const d = JSON.parse(localStorage.getItem(KEEP) || "null"); return d?.generated_at ? d : null; } catch { return null; } })();
+const kept = (() => { try { const d = JSON.parse(localStorage.getItem(KEEP) || "null"); return d?.generated_at && d.topics ? d : null; } catch { return null; } })();
 const good = d => (d?.generated_at ? d : Promise.reject(new Error(d?.error || "no reading")));
-let nextT;
-// New marks without a reload: with each reading the page checks the tiny /marks/version.json; if the library copy
-// changed (a new deploy), it loads the new name list and repaints only the marks. Nothing else is fetched again.
+// New marks without a reload: if /marks/version.json changed, the new name list loads and only the marks repaint.
 const checkMarks = () => fetch("/marks/version.json", { cache: "no-store" }).then(r => r.json()).then(m => {
   if (!m?.v || !window.ANDAAZA_LOGOS || m.v === window.ANDAAZA_LOGOS.v) return;
-  const s = document.createElement("script"); s.src = `/logos.js?v=${m.v}`; s.async = true; document.head.appendChild(s);
-}).catch(() => {});
+  const s = document.createElement("script"); s.src = `/logos.js?v=${m.v}`; s.async = true; document.head.appendChild(s); }).catch(() => {});
 const load = () => (checkMarks(), fetch("/api/consensus")).then(r => r.json()).then(good).then(d => {
   track(d);
   if (!D || Date.parse(d.generated_at) > Date.parse(D.generated_at) || (d.sources || []).some((s, i) => s.ok !== D.sources[i]?.ok)) { render(d); keep(d); }
-  else { D.next_at = d.next_at; D.updating = d.updating; $("#reading").innerHTML = readingHTML(D); }
+  else { D.next_at = d.next_at; D.updating = d.updating; status(); }
   plan();
-}).catch(() => { askFailed = true; if (D) $("#reading").innerHTML = readingHTML(D); plan(60 * 1000); });
+}).catch(() => { askFailed = true; status(); plan(6e4); });
 function plan(ms) {
   clearTimeout(nextT);
-  // While a new reading is on its way: ask again after 10 s the first time (most readings take about 5), then every 20.
-  const due = !D ? 60 * 1000 : D.updating || Date.parse(D.next_at || 0) <= Date.now() ? (waits <= 1 ? 10 : 20) * 1000 : Date.parse(D.next_at) - Date.now() + 20 * 1000;
-  nextT = setTimeout(() => (document.hidden ? plan(60 * 1000) : load()), Math.max(10 * 1000, Math.min(ms ?? due, 15 * 60 * 1000)));
+  const due = !D ? 6e4 : D.updating || Date.parse(D.next_at || 0) <= Date.now() ? (waits <= 1 ? 10 : 20) * 1000 : Date.parse(D.next_at) - Date.now() + 20 * 1000;
+  nextT = setTimeout(() => (document.hidden ? plan(6e4) : load()), Math.max(10 * 1000, Math.min(ms ?? due, 15 * 6e4)));
 }
 const early = kept ? setTimeout(() => { if (!D) render(kept); }, 1500) : 0;
 (window.P0 || fetch("/api/consensus").then(r => r.json())).then(good).then(d => { clearTimeout(early); track(d); if (!D || Date.parse(d.generated_at) >= Date.parse(D.generated_at)) { render(d); keep(d); } plan(); })
-  .catch(() => { clearTimeout(early); askFailed = true; if (!D && kept) render(kept); if (!D) $("#reading").innerHTML = "<span>The markets could not be reached just now. The page will try again shortly.</span>"; plan(60 * 1000); });
+  .catch(() => { clearTimeout(early); askFailed = true; if (!D && kept) render(kept); if (!D) { $("#rd").innerHTML = `<span class="dot off"></span><span class="txt">Markets unreachable</span>`; $("#list").innerHTML = `<p class="notice">The markets could not be reached just now. The page will try again shortly.</p>`; } else status(); plan(6e4); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() > Date.parse(D.next_at || 0)) load(); });
-
-// ---- poster: the tide board and the day on one screen (/andaaza/poster, or the Poster button). Zooms to fit.
-function posterHTML() {
-  const it = (c, sub) => `<div class="it" data-k="${esc(c.k)}"><span>${esc(tidy(c.t))}</span><small>${esc(sub)}</small><b>${pc(c.o[0].prob)}${moveShort(c)}</b></div>`;
-  const nx = D.topics.filter(t => t.area === "sport").flatMap(t => (t.next || []).map(n => ({ n, k: t.id }))).sort((x, y) => (y.n.f || 0) - (x.n.f || 0) || Date.parse(x.n.st) - Date.parse(y.n.st)).slice(0, 6);
-  const fx = nx.map(({ n, k }) => { const f = [...n.o].sort((x, y) => y.prob - x.prob)[0]; return `<div class="it" data-k="${k}"><span>${n.f ? "★ " : ""}${esc(n.t)}</span><small>${esc(kick(n.st))} · ${esc(LABEL[k])} · ${esc(/^draw/i.test(f.name) ? "Draw" : f.name)} favoured</small><b>${pc(f.prob)}</b></div>`; }).join("");
-  return `<button class="x" id="pvx" type="button">Close</button><div class="sheet">
-<div class="ph"><h1><svg class="mark lead" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="dm2"><path d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></clipPath></defs><g clip-path="url(#dm2)"><path class="w" d="M-32 35q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0V64H-32z"/></g><path class="o" d="M32 6C27 14 14 27 14 40a18 18 0 0 0 36 0C50 27 37 14 32 6z"/></svg>Andaaza<span class="dev" lang="hi"><i>अंदाज़ा</i></span></h1><div class="reading">${readingHTML(D)}</div></div>
-<div class="board">${board()}</div>
-<div class="col"><h3>${icon("a:moves")}Currents</h3>${D.movers.slice(0, 6).map(c => it(c, `${favName(c)} · ${newLead(c) ? `new leader, ahead of ${newLead(c).name}` : `was ${pc(c.p)}`} · ${LABEL[c.k] || c.s}`)).join("")}</div>
-<div class="col" data-a="sport"><h3>${icon("a:sport")}Coming up</h3>${fx || `<div class="it"><span>No big matches this week</span></div>`}</div>
-<div class="col"><h3>${icon("a:globe")}Where the money is</h3>${(D.world || []).slice(0, 6).map(c => it(c, `${favName(c)} · ${c.s}`)).join("")}</div></div>`;
-}
-function fitPoster() {
-  const P = $("#pv"), c = P.querySelector(".sheet"); if (P.hidden || !c) return;
-  c.style.zoom = ""; if (innerWidth <= 900) return;
-  // The sheet always spans the full width; it is then scaled so its height fills the screen: shrunk on a short
-  // laptop, grown on a tall or big monitor. Growth stops before the columns get too narrow to read (a sheet at
-  // least 1,400px wide in its own terms, 860px on a monitor on its side) and at 1.6x.
-  const room = P.clientHeight - 40, minW = innerHeight > innerWidth ? 860 : 1400, top = Math.min(1.6, Math.max(1, (P.clientWidth - 40) / minW));
-  let z = 1;
-  // Text reflows as the scale changes, so this settles in a few steps; it always ends inside the screen.
-  for (let i = 0; i < 8; i++) { const f = room / c.getBoundingClientRect().height; if (f >= 1 && f < 1.015) break; const n = Math.max(0.45, Math.min(top, z * (f < 1 ? f * 0.995 : f))); if (Math.abs(n - z) < 0.002) break; z = n; c.style.zoom = z.toFixed(3); }
-  // Still a little too tall after the steps (text reflowed at the last one): shrink until it fits.
-  for (let i = 0; i < 4 && c.getBoundingClientRect().height > room + 1 && z > 0.45; i++) { z = Math.max(0.45, z * room / c.getBoundingClientRect().height * 0.995); c.style.zoom = z.toFixed(3); }
-}
-let posterOn = /\/poster$/.test(location.pathname) || new URLSearchParams(location.search).has("poster");
-function showPoster(on) {
-  posterOn = on; const P = $("#pv");
-  P.hidden = !on || !D; if (!on || !D) return;
-  P.innerHTML = posterHTML(); fitPoster(); document.fonts?.ready.then(fitPoster);
-  $("#pvx").onclick = () => { showPoster(false); if (/\/poster$/.test(location.pathname)) history.replaceState(null, "", location.pathname.replace(/\/poster$/, "") || "/"); };
-}
-document.querySelectorAll(".js-poster").forEach(b => b.addEventListener("click", () => showPoster(true)));
-addEventListener("keydown", e => { if (e.key === "Escape" && posterOn) $("#pvx")?.click(); });
-
-// ---- wide screens: the page is scaled up smoothly with the width (1x to 1,920px, 1.33x on a 2,560px 27-inch, at most
-// 1.5x on an ultra-wide), like a browser zoom, so a big monitor reads like a laptop and still fills edge to edge.
-function fitMonitor() {
-  const z = Math.max(1, Math.min(1.5, innerWidth / 1920));
-  for (const el of document.querySelectorAll("body > header, body > main")) el.style.zoom = z === 1 ? "" : z.toFixed(3);
-}
-addEventListener("resize", () => { fitMonitor(); fitPoster(); });
-fitMonitor();
+// Every half minute: the reading line and each "Added … ago".
+setInterval(() => { if (!D) return; status(); $$(".added time[datetime]").forEach(t => { t.textContent = `Added ${ago(Date.parse(t.getAttribute("datetime")))}`; }); }, 30 * 1000);
+// Sparks are drawn to the layout's width: redraw them when the page crosses from phone to desktop.
+try { matchMedia("(min-width:1000px)").addEventListener("change", () => paint()); } catch {}
 })();
 </script>
 </body>

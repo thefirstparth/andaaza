@@ -7,13 +7,14 @@ Built by Parth Bhatia (https://bhatia.page).
 ## For whoever looks after it next
 
 Andaaza, at https://getandaaza.vercel.app, shows what Polymarket, Kalshi and Manifold think about the things Parth
-follows, as water levels. It is a site of its own: its own repository and Vercel project, and no schedule. It calls no AI.
+follows, as a clean list with each market's week line, and a chart for each. It is a site of its own: its own repository and Vercel project, and no schedule. It calls no AI.
 It keeps running as long as the Vercel project, its Blob store and at least one of the
 three sources exist. (It began inside The House of 1400 as "Pulse", then "Consensus"; the history came with it.)
 
 ## How it runs
 - `public/index.html`: the whole page (HTML, CSS, JS in one file). No framework and no build step: Vercel serves
-  `public/` as it is. The poster is the same page at `/poster`.
+  `public/` as it is. Charts and week lines come from `/api/history`; brand colours for the logo tiles are the
+  `BRAND` table in the page.
 - `api/consensus.js`: the page's main data call. Serves the newest reading at once (memory, then Blob), reads the
   markets again in the background when the reading is over fifteen minutes old.
 - `api/history.js` + `lib/history.js`: price history for charts, read from Polymarket's and Kalshi's public APIs only
@@ -58,6 +59,8 @@ Hovering shows when the exchange listed the market. Change the hours in
 - A subject shows the wrong things: edit its `words`, `must` or `prefer` in `config/consensus.json`.
 - A source changed its API: its reader is one function in `lib/consensus.js` (`polymarket`, `kalshiScan` and
   `kalshiReprice`, `manifold`). To switch a source off, make its function return `[]`.
+- Wondering why a market isn't shown: open `/hidden` (unlisted). It lists the busiest markets the last reading
+  left out and the rule that dropped each.
 - Charts empty for one exchange: its history reader is one function in `lib/history.js` (`polymarket`, `kalshi`).
 - Polymarket renamed a tag: update the topic's `pm_tags`; the busiest 400 are read regardless.
 - Check it locally: `npm install`, then `npm run dev` and open http://localhost:3000. Data only: `npm run check`.
