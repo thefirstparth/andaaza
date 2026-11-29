@@ -862,6 +862,20 @@
     "usd_inr": 93,
     "$comment": "The page shows money in rupees by default (a button switches to dollars; Parth, 29 Nov 2026). The rate is read with each reading from the ECB's daily rate (Frankfurter), else open.er-api.com, else the last one kept (lib/fx.js). usd_inr is used only if none of those has ever answered: update it by hand now and then if you like (it was 93 on 27 Nov 2026). Floors and amounts in this file stay in US dollars, as the exchanges trade."
   },
+  "team_colours": {
+    "$comment": "A side's own colour on a match's page (Parth, 29 Nov 2026), used only when it is clearly different from the other side, the draw's saffron, the green and red that mean a move, and readable on the page (lib/colours.js checks; a colour that fails falls back to the palette). Add a team by its name as the exchanges write it.",
+    "India": "#1f5fbf",
+    "New Zealand": "#111518",
+    "England": "#1d3a8a",
+    "Australia": "#b38600",
+    "Sri Lanka": "#1b3c8f",
+    "West Indies": "#7b1f3a",
+    "Afghanistan": "#2a62c9",
+    "South Africa": "#0b6b3a",
+    "Pakistan": "#0b6b3a",
+    "FC Barcelona": "#a50044",
+    "Barcelona": "#a50044"
+  },
   "title_marks": {
     "$comment": "A market whose title names one of these gets its mark on the tile, ahead of the leader's (Parth, 29 Nov 2026: from logos-apps, github.com/ln-dev7/logos-apps, vendored by npm run icons). A film's studio, when known, comes first.",
     "time": "time'?s? person of the year",

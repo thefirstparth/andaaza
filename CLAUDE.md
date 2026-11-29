@@ -218,6 +218,16 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   across the chart rewinds the big number and the table's chances to that moment ("As it stood at 24 Nov, 15:21 IST").
   The biggest bets in the range sit on their contender's line as faint circles sized by money (the same bets as the
   "Big bets" list). The percent scale sits inside on the left. Tape's numbered swing markers stay out (see below).
+- **The palette and who gets which colour** (Parth, 29 Nov 2026, "palette yes", after comparing Polymarket, Kalshi
+  and standard practice): Andaaza's own four, **neel #3f46c8, kesar #df6a12, firozi #0b8fb3, jamuni #a52a8c** (`--c1…4`),
+  checked with a colour-vision validator (every pair distinct for colour-blind readers too); the old teal was too close
+  to the "up" green and was replaced. Green and red mean a move only. **A colour belongs to the contender, never to
+  its rank** (`lib/colours.js`): the reading gives each card's top four a slot (`cl`), copied forward reading to reading
+  like "Added"; a newcomer to the top four takes a free slot or one given up by whoever dropped out. Overtaking changes
+  nothing but emphasis: the leading line is drawn thicker (3.2 px against 1.9) and the big number takes its colour. A
+  match keeps home 1, draw 2, away 3, and a side may wear its own colour (config `team_colours`, `tc` on the match) only
+  when it passes the same checks against the other side, the draw, green, red and the page (New Zealand black, India
+  blue; Australia's gold, South Africa's and Pakistan's greens and Barcelona's claret fail and use the palette).
 - **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
   table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
   legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);
