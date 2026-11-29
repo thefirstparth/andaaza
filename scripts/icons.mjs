@@ -25,6 +25,10 @@ const ICON_LIST = {
   // (Paramount's mark there is its 90th-anniversary badge and DreamWorks' is unreadable at tile size: left out.)
   "st:marvel": "thesvg:marvel-studios",
   // From logos-apps (github.com/ln-dev7/logos-apps; fetched here once, never by the page): marks for what a title names.
+  // What a question is about, for tiles with no logo (config title_icons): Reicon where it has one, else Tabler (MIT).
+  "ti:alien": "tabler:alien", "ti:game": "reicon:Gamepad", "ti:ship": "tabler:ship", "ti:oil": "tabler:barrel", "ti:war": "tabler:swords",
+  "ti:rocket": "reicon:Rocket", "ti:bank": "reicon:Bank", "ti:receipt": "reicon:Receipt", "ti:crown": "reicon:Crown", "ti:trophy": "reicon:Trophy",
+  "ti:music": "reicon:MusicNote", "ti:ticket": "reicon:Ticket", "ti:tv": "reicon:Tv", "ti:math": "reicon:Math", "ti:chart": "reicon:ChartLine",
   "tm:time": "logosapps:time", "tm:rockstar": "logosapps:rockstar-games", "tm:rottentomatoes": "logosapps:rotten-tomatoes", "tm:nbc": "logosapps:nbc",
 };
 
