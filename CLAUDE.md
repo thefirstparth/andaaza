@@ -174,6 +174,16 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   Tech had 5 of 10 Currents, Sport is the longest and already fills 4 of 7 board gauges): top gauges → Currents →
   Where the money is → World → Tech → Sport → Money → Screen → Misc. Area order lives in config `areas`.
 
+## Design 2027: read DESIGN.md first (approved 29 Nov 2026, not built yet)
+Parth approved "direction A, Sheesha" for the next look: glass only on the controls that float (top bar, category bar,
+phone tab bar, range switch), solid surfaces under every number, 3D logo tiles drawn in CSS, spring motion only when
+something changed. Also approved: **"Since you looked"** as the first window of Moving (Since you looked · 24 h · This
+week; a snapshot on this device, no account, no count on the tab), a **Map** category after Most traded, and a
+leader-change mark on market charts. `DESIGN.md` (Google's open DESIGN.md format) holds every token, size, component,
+screen, data rule and the `npm run check:design` spec; `design/andaaza-2027-final.html` is the reference mockup.
+Parth wants another session to build it, following DESIGN.md's build order. Where DESIGN.md and the notes below
+disagree, DESIGN.md is the newer decision; the non-negotiables above still come first.
+
 ## Design: the redesign (Nov 2026, live once Parth approves the preview)
 Parth (Nov 2026): "mobile first, good on web… easy to navigate… see trends the way Polymarket shows it… the mobile
 view is very cluttered". Two rounds of mockups: he liked only the watchlist, then picked **F, "Watchlist Pro"** (Polymarket
