@@ -231,7 +231,9 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .dt-tbl{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .dt-th,.dt-or{display:grid;grid-template-columns:minmax(0,1fr) 56px 64px;gap:10px;align-items:center;padding:0 14px}
 .dt-th{height:36px;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
-.dt-th span:not(:first-child){text-align:right}
+/* Headers and values share one right edge (letter-spacing adds space after the last letter, so it is taken back). */
+.dt-th span:not(:first-child){text-align:right;margin-right:-.12em}
+.dt-or [data-tc]{justify-self:end;text-align:right}
 .dt-or{min-height:50px;border-bottom:1px solid var(--line2)}
 .dt-or:last-child{border-bottom:0}
 .dt-on{display:flex;align-items:center;gap:9px;font-weight:600;min-width:0}
