@@ -2,6 +2,7 @@ import { waitUntil } from "@vercel/functions";
 import { consensus } from "../lib/consensus.js";
 import { blobConfigured, putJSON, readPath, PRE } from "../lib/blob.js";
 import { stampAdded } from "../lib/added.js";
+import { stampColours } from "../lib/colours.js";
 
 // GET /api/consensus: Andaaza's data (see lib/consensus.js).
 // A visitor never waits for the markets to be read (a full Kalshi read takes about thirty seconds). The last reading is
@@ -40,7 +41,10 @@ function rebuild(prev) {
       const saved = blobConfigured() ? await readBlob(PATH) : null;
       if (saved?.generated_at && (!last || Date.parse(saved.generated_at) > Date.parse(last.generated_at))) last = saved;
       // When each market was first shown here ("Added 5 h ago", "New"): copied forward from the last reading.
-      try { return stampAdded(out, last); } catch { return out; }
+      try { stampAdded(out, last); } catch {}
+      // Each contender keeps its colour from reading to reading (lib/colours.js).
+      try { stampColours(out, last); } catch {}
+      return out;
     })
     .then(async out => {
       if (!out.sources.some(s => s.ok)) return null;
