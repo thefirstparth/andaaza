@@ -219,15 +219,25 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   The biggest bets in the range sit on their contender's line as faint circles sized by money (the same bets as the
   "Big bets" list). The percent scale sits inside on the left. Tape's numbered swing markers stay out (see below).
 - **The palette and who gets which colour** (Parth, 29 Nov 2026, "palette yes", after comparing Polymarket, Kalshi
-  and standard practice): Andaaza's own four, **neel #3f46c8, kesar #df6a12, firozi #0b8fb3, jamuni #a52a8c** (`--c1…4`),
-  checked with a colour-vision validator (every pair distinct for colour-blind readers too); the old teal was too close
-  to the "up" green and was replaced. Green and red mean a move only. **A colour belongs to the contender, never to
-  its rank** (`lib/colours.js`): the reading gives each card's top four a slot (`cl`), copied forward reading to reading
-  like "Added"; a newcomer to the top four takes a free slot or one given up by whoever dropped out. Overtaking changes
-  nothing but emphasis: the leading line is drawn thicker (3.2 px against 1.9) and the big number takes its colour. A
-  match keeps home 1, draw 2, away 3, and a side may wear its own colour (config `team_colours`, `tc` on the match) only
-  when it passes the same checks against the other side, the draw, green, red and the page (New Zealand black, India
-  blue; Australia's gold, South Africa's and Pakistan's greens and Barcelona's claret fail and use the palette).
+  and standard practice; then "at least our favourites should have a distinct colour"): Andaaza's own four, checked
+  with a colour-vision validator (every pair distinct for colour-blind readers too): **neel #3f46c8 only ever for
+  someone Parth follows** (config `follow` minus `follow_rivals`, so Barcelona never), on every market; **kesar #df6a12,
+  firozi #0b8fb3, jamuni #a52a8c for everyone else** (`--c1…4`). The old teal was too close to the "up" green; a
+  fourth colour for the rest (brown, slate, mustard) read as grey or clashed with kesar, and three are enough because
+  the chart draws the two likeliest. **A colour belongs to the contender, never to its rank** (`lib/colours.js`): the
+  reading gives each card's contenders a slot (`cl`), copied forward reading to reading like "Added"; a newcomer to the
+  top three takes a free slot or one given up by whoever dropped out; a second favourite in one market (Alcaraz v
+  Djokovic) takes an ordinary slot. Overtaking changes only emphasis: the leading line is thicker (3.2 px against 1.9)
+  and the big number takes its colour. **A favourite is always drawn**, as a third line if not in the top two (India in
+  its own Test match, Verstappen on a race). A match: draw kesar, a favourite side neel, other sides firozi (home) and
+  jamuni (away), or their own colour (config `team_colours`, `tc` on the match) when it passes the same checks (New
+  Zealand black; Australia's gold, South Africa's and Pakistan's greens and Barcelona's claret fail).
+- **A contender with no trades in the chart's range** is drawn flat and dashed at its last price, with a note under the
+  chart ("No trades for Germany in this range…"), never left out (Parth, 29 Nov 2026: Germany showed on 1D, not 6H/1H).
+  Kalshi's bid/ask middle stands in for a price only when someone bids and the two are within 10 points (an empty book
+  drew Germany at 0.5% while it traded at 33%).
+- **News check:** `npm run news-check` prints the headlines kept for ten fixed questions; run it before and after any
+  change to lib/news.js. Articles about Polymarket's or Kalshi's own odds and "match centre" pages are not news.
 - **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
   table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
   legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);
