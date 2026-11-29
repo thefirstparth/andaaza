@@ -292,6 +292,10 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   score. ESPN keeps a Test "in" progress overnight: when its description says Stumps, Lunch, Tea, Rain… the card and
   row say that word in grey, never a red "Live" (Parth, 29 Nov 2026). **Match rows put whose chance it is first**, then
   the state and score, so a phone cuts the score, never the leader. (The House of 1400 reads ESPN too, but Andaaza never calls it.)
+- **Date options read whole** (Parth, 29 Nov 2026: "Before Jan 20,…" on the aliens chart, "not able to understand"):
+  a chart label never cuts a date; in full where it fits ("Before Jan 20, 2029"), else month and year ("Before Jan '29",
+  "By Dec 31"). A "by…?" option keeps its year unless it is this year (Anthropic's 2027/2028/2029 options all read "By
+  December 31"). A question whose options are dates has no "Closes …" line (its close is only the nearest option's).
 - **Flags fill their tile** (they are round artwork; drawn 1.42× and centred, so no circle-in-a-square).
 - While dragging across the chart, the names at the lines' ends hide; each line is named once, in a solid pill
   beside its dot (a halo let the line show through as dots).
