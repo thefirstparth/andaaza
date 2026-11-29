@@ -19,9 +19,6 @@
     "api/market.js": { "maxDuration": 30 },
     "api/news.js": { "maxDuration": 20 }
   },
-  "crons": [
-    { "path": "/api/consensus?refresh=1", "schedule": "*/30 * * * *" }
-  ],
   "headers": [
     { "source": "/", "headers": [{ "key": "cache-control", "value": "public, max-age=0, must-revalidate" }] }
   ]

@@ -69,7 +69,8 @@ const send = (d, cache) => { const o = withNext(d), ttl = Math.max(1, Math.min(6
 
 export async function GET(req) {
   try {
-    // GET /api/consensus?refresh=1: the background refresh (vercel.json "crons", every 30 minutes; Parth, 29 Nov 2026:
+    // GET /api/consensus?refresh=1: the background refresh (GitHub's scheduler, .github/workflows/refresh.yml, every 30
+    // minutes; Vercel's free plan allows its own scheduler only once a day; Parth, 29 Nov 2026:
     // "I always come back to old data"). Takes a reading only if one is due, and waits for it. Optional by design: if
     // Vercel stops calling it, readings are taken by visits exactly as before. Anyone may call it; it does no more than
     // a visit does, and at most once a quarter hour.

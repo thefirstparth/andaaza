@@ -37,8 +37,9 @@ three sources exist. (It began inside The House of 1400 as "Pulse", then "Consen
 ## Free-tier budget (Vercel Hobby)
 - Storage: the Vercel Blob store `andaaza-readings` (Mumbai, private), connected to the `getandaaza` project (Storage tab). Without it the page still works, from memory.
 - Blob writes: a reading is taken and saved at most every 15 minutes while someone is looking, and every 30 minutes by
-  Vercel's scheduler (`crons` in vercel.json, calling `/api/consensus?refresh=1`) when nobody is; Kalshi's list at
-  most every 6 hours. To stop the background refresh, delete the `crons` entry; the site keeps working from visits. Normal use stays well inside the free allowance; a screen showing it round the clock all month
+  GitHub's scheduler (`.github/workflows/refresh.yml`, calling `/api/consensus?refresh=1`) when nobody is; Kalshi's list
+  at most every 6 hours. To stop the background refresh, delete that file or disable the workflow in the repo's Actions
+  tab; the site keeps working from visits. It uses about 1,440 of the private repo's 2,000 free GitHub minutes a month. Normal use stays well inside the free allowance; a screen showing it round the clock all month
   would need about 2,900, and if the allowance runs out readings carry on from memory. Reads happen only when memory
   has nothing fresh.
 - Function time: a reading takes about 4 s (a full Kalshi read, every 6 hours, about 45 s; the limit is 60 s).

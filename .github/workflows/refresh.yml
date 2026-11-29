@@ -1,0 +1,23 @@
+# Background refresh for Andaaza (Parth, 29 Nov 2026: "I always come back to old data").
+# Every 30 minutes, ask the site to take a reading if one is due (/api/consensus?refresh=1 waits for it, up to a minute).
+# Optional by design: if this stops (disabled, out of free minutes, GitHub late or down), readings are taken by visits
+# exactly as before and nothing breaks. It never fails, so GitHub sends no failure emails; the log says what happened.
+# Vercel's own scheduler would be simpler, but its free plan runs only once a day.
+name: Refresh readings
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask for a reading
+        run: |
+          for try in 1 2; do
+            out=$(curl -s -m 90 -w ' (HTTP %{http_code})' "https://getandaaza.vercel.app/api/consensus?refresh=1") && { echo "$out"; break; }
+            echo "try $try did not answer"; sleep 20
+          done
+          exit 0

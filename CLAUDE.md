@@ -30,7 +30,7 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
 
 ## Non-negotiables
 1. **Must run forever without Claude.** Nothing depends on any AI (none is called). No scheduled job may be needed: the one
-   helper schedule (Vercel's own, below) only keeps readings fresh, and the site works the same without it. Everything decided at run time from
+   helper schedule (GitHub's, below) only keeps readings fresh, and the site works the same without it. Everything decided at run time from
    live data and `config/consensus.json`. Plain, widely supported CSS/JS; fixed font metrics, not fragile tricks.
 2. **No hardcoded markets or stories.** Choices are rules (regex patterns, thresholds), never named market IDs.
 3. **Fast:** the page must show data in well under 3 s (5 s max), then update in the background.
@@ -52,8 +52,11 @@ he rejected), the mistakes already fixed, and how he likes to work. The README c
   hour (:00/:15/:30/:45 IST), taken by the first visit after it begins; `next_at` = the next quarter hour; if overdue it
   returns `updating: true` (page shows "updating now", asks every 20 s and repaints by itself, no reload needed).
   Parth asked about 20 min; 15 stayed. **Background refresh** (Parth, 29 Nov 2026: "I always come back to old data"):
-  Vercel's scheduler (`crons` in vercel.json, free plan) calls `/api/consensus?refresh=1` every 30 minutes, which takes a
-  reading only if one is due and waits for it; so a reading is never more than 30 minutes old even when nobody looks.
+  GitHub's scheduler (`.github/workflows/refresh.yml`, free minutes of the private repo) calls `/api/consensus?refresh=1`
+  every 30 minutes, which takes a reading only if one is due and waits for it; so a reading is about 30 minutes old at
+  most even when nobody looks (GitHub's schedule can run late). Vercel's own scheduler was tried first: its free plan
+  allows only one run a day ("Hobby accounts are limited to daily cron jobs"). Each run costs about a minute of
+  GitHub's 2,000 free minutes a month (about 1,440 used); the job never fails, so GitHub sends no failure emails.
   Every 30 minutes because each reading is a Blob write: about 1,440 a month plus about 120 for Kalshi's index stays
   under the free allowance (every 15 minutes, about 2,900, would not). If the schedule ever stops, nothing breaks:
   visits take readings exactly as before. Fresh readings cached at the
