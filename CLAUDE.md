@@ -279,8 +279,10 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   exchange publishes a cricket score and both settle cricket by ESPNcricinfo, so `cricketScore` in lib/market.js reads
   ESPN's public score panel (site.api.espn.com/apis/site/v2/sports/cricket/scorepanel, free, no key), matching the two
   sides' names and the start within a day. The card: "Live · Day 3 · Session 1", "356 v 163/7", "India trail by 193
-  runs · 59.4 overs", "Score from ESPNcricinfo"; the row: "Live NZ 356 · IND 163/7 (59.4 ov) · Draw". ESPN down → no
-  score. (The House of 1400 reads ESPN too, but Andaaza never calls it.)
+  runs · 59.4 overs", "Score from ESPNcricinfo"; the row: "Draw · Live NZ 356 · IND 163/7 (59.4 ov)". ESPN down → no
+  score. ESPN keeps a Test "in" progress overnight: when its description says Stumps, Lunch, Tea, Rain… the card and
+  row say that word in grey, never a red "Live" (Parth, 29 Nov 2026). **Match rows put whose chance it is first**, then
+  the state and score, so a phone cuts the score, never the leader. (The House of 1400 reads ESPN too, but Andaaza never calls it.)
 - **Flags fill their tile** (they are round artwork; drawn 1.42× and centred, so no circle-in-a-square).
 - While dragging across the chart, the names at the lines' ends hide; each line is named once, in a solid pill
   beside its dot (a halo let the line show through as dots).
