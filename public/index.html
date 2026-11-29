@@ -180,7 +180,8 @@ main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .chart .g{stroke:var(--line);stroke-dasharray:2 4}
 .chart .yl,.chart .xl{fill:var(--muted);font:500 11px var(--sans);font-variant-numeric:tabular-nums}
 .chart .st{fill:var(--ink);font:600 11.5px var(--sans)}
-.chart .ln.lead{stroke-width:3.2}
+.chart .ln.lead{stroke-width:3.2}.chart .ln.flat{stroke-dasharray:5 5}
+.dt-quiet{margin:-4px 0 0;font-size:12.5px;color:var(--muted)}
 .chart .ln{stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .chart .ev{font:700 15px var(--num);font-variant-numeric:tabular-nums}.chart .en{fill:var(--ink2);font:600 11.5px var(--sans)}
 .k1{fill:var(--c1)}.k2{fill:var(--c2)}.k3{fill:var(--c3)}.k4{fill:var(--c4)}
@@ -745,7 +746,7 @@ ${ticks.map(v => `<line class="g" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2=
 ${xt.map(t => `<text class="xl" x="${X(t)}" y="${H - 6}" text-anchor="middle">${fmt(t)}</text>`).join("")}
 ${(opt.bubbles || []).map(b => `<circle class="bub k${K(b.i)}" cx="${X(b.t).toFixed(1)}" cy="${Y(b.p).toFixed(1)}" r="${b.r.toFixed(1)}"><title>${esc(b.title)}</title></circle>`).join("")}
 ${S.length === 1 ? `<path class="ar k${K(S[0].i)}" d="${S[0].s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}L${X(S[0].s.at(-1)[0]).toFixed(1)} ${H - padB}L${X(S[0].s[0][0]).toFixed(1)} ${H - padB}Z"/>` : ""}
-${S.map(x => `<path class="ln c${K(x.i)}${x === top ? " lead" : ""}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${K(x.i)}" r="4" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
+${S.map(x => `<path class="ln c${K(x.i)}${x === top ? " lead" : ""}${x.flat ? " flat" : ""}" d="${x.s.map((p, j) => `${j ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("")}"/><circle class="c${K(x.i)}" r="4" cx="${X(x.s.at(-1)[0])}" cy="${Y(x.s.at(-1)[1])}"/>`).join("")}
 ${(() => { const room = Math.max(1, Math.floor((H - padT - padB) / 32)), e = S.map(x => ({ x, y: Y(x.s.at(-1)[1]) })).sort((a, b) => b.x.s.at(-1)[1] - a.x.s.at(-1)[1]).slice(0, room).sort((a, b) => a.y - b.y); // Each label as near its line's end as it can be: pushed down past the one above, then up from the chart's foot.
   const gap = 30; for (let i = 1; i < e.length; i++) e[i].y = Math.max(e[i].y, e[i - 1].y + gap);
   for (let i = e.length - 1; i >= 0; i--) e[i].y = Math.min(e[i].y, i === e.length - 1 ? H - 20 : e[i + 1].y - gap);
@@ -792,11 +793,14 @@ function openMarket(id) {
   const dp = $("#dp"), names = (binary(c) ? c.o.slice(0, 1) : c.o.slice(0, 4)), more = c.o.length > 8, area = areaOf(c.area);
   // The chart draws the two likeliest only (Parth, 29 Nov 2026, from Kalshi's chart: four lines were clutter); each keeps
   // its colour (a match keeps home, draw, away), and only those two carry a colour dot in the table.
+  // The two likeliest, plus anyone Parth follows (neel, slot 1 in the reading's colours) so a favourite is never off
+  // the chart (Parth, 29 Nov 2026).
   const shown = names.map((o, i) => i).sort((a, b) => names[b].prob - names[a].prob).slice(0, 2);
+  names.forEach((o, i) => { if (c.cl?.[o.name] === 1 && !shown.includes(i)) shown.push(i); });
   // Each contender's colour slot: a match keeps home 1, draw 2, away 3; otherwise the slot the reading gave it
   // (lib/colours.js), which stays with it when it is overtaken; with none recorded, its place.
   const taken = new Set(names.map(o => c.cl?.[o.name]).filter(Boolean));
-  const col = i => { if (c.match) return i + 1; const s0 = c.cl?.[names[i].name]; if (s0) return s0; const free = [1, 2, 3, 4].filter(x => !taken.has(x)); return free[names.slice(0, i).filter(o => !c.cl?.[o.name]).length] || i + 1; };
+  const col = i => { const s0 = c.cl?.[names[i].name]; if (s0) return s0; if (c.match) return /^draw/i.test(names[i].name) ? 2 : i === 0 ? 3 : 4; if (s0) return s0; const free = [1, 2, 3, 4].filter(x => !taken.has(x)); return free[names.slice(0, i).filter(o => !c.cl?.[o.name]).length] || i + 1; };
   const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${shown.includes(i) ? ` c${col(i)}` : ""}"></i><span>${named(o.name)}</span></span><span data-tc="${i}">${chg(o.p != null ? o.prob - o.p : null)}</span><b class="dt-op" data-tp="${i}">${pc(o.prob)}</b></div>`;
   // A match in play (or about to start) opens on six hours, minute by minute; anything else on the week its row shows.
   const kick = Date.parse(c.st || ""), inPlay = kick && Date.now() > kick - 3 * 36e5 && Date.now() < kick + playH(c) * 36e5, r0 = inPlay ? "6H" : "1D";
@@ -816,6 +820,7 @@ ${closes(c) ? `<p class="dt-close"><svg viewBox="0 0 24 24" fill="none" stroke="
 <div id="dsc"></div>
 <div class="dt-hero" id="dhero"></div>
 <div class="dt-chart" id="dch"><div class="nochart">Loading the history…</div></div>
+<p class="dt-quiet" id="dqt" hidden></p>
 <div class="dt-bar"><span class="dt-when" id="dwh">${esc(facts())}</span><span class="dt-rng">${RANGES.map(r => `<button data-r="${r}" aria-pressed="${r === r0}">${r === "ALL" ? "All" : r}</button>`).join("")}</span></div>
 ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range" : "Outcome"}</span><span>24 h</span><span>Chance</span></div>${c.o.map(tr).join("")}${more ? `<button class="dt-showmore" id="dsm">Show ${c.o.length - 8} more</button>` : ""}</div>`}
 <section class="news" id="dnw" hidden></section>
@@ -824,7 +829,8 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
 </div>
 <aside class="dt-side">${rel.length ? `<h3>More in ${esc(topicLabel(c.k) || area?.label || "this subject")}</h3>${rel.map(relRow).join("")}` : ""}${trend.length ? `<h3>Trending</h3>${trend.map(relRow).join("")}` : ""}${mov.length ? `<h3>Moving now</h3>${mov.map(relRow).join("")}` : ""}</aside>
 </div>`;
-  dp.style.cssText = c.match && c.tc ? `${c.tc.home ? `--c1:${c.tc.home};` : ""}${c.tc.away ? `--c3:${c.tc.away};` : ""}` : "";
+  // A match side in its own colour (tc, checked by the reading): it replaces that side's slot colour on this page only.
+  dp.style.cssText = c.match && c.tc ? Object.entries(c.tc).map(([n, hex]) => (c.cl?.[n] && /^#[0-9a-f]{6}$/i.test(hex) ? `--c${c.cl[n]}:${hex};` : "")).join("") : "";
   dp.hidden = false; document.body.style.overflow = "hidden"; dp.scrollTop = 0; document.title = `${tidy(c.t)} · Andaaza`;
   $("#dtb").onclick = back;
   $("#dsm")?.addEventListener("click", e => { dp.querySelectorAll(".dt-more").forEach(x => x.classList.remove("dt-more")); e.target.remove(); });
@@ -860,6 +866,12 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
     const el = $("#dch"); if (!keys.length) { ro = chart(el, c, [], { empty: c.s === "Manifold" ? `Manifold's history isn't read here.${c.p != null ? ` A day ago it stood at ${pc(c.p)}.` : ""}` : "No price history for this market.", onScrub: scrub }); whyOf(null, []); return; }
     const [data, f] = await Promise.all([hist(keys, r, inPlay || r === "1H" || r === "6H"), factsOf(c, inPlay)]); if (openId !== id || $("#dp").hidden || range !== r) return;
     const S = data ? shown.map(i => ({ i, s: lineOf(data[names[i].h], c, names[i]) || [] })).filter(x => x.s.length > 1) : [];
+    // A contender with no trades in this range still gets its line: flat and dashed at its last price, with a note,
+    // never silently missing (Parth, 29 Nov 2026: Germany showed on 1D but not on 6H or 1H).
+    const quiet = [];
+    if (data) { const span = { "1H": 36e5, "6H": 6 * 36e5, "1D": 864e5, "1W": 7 * 864e5, "1M": 30 * 864e5 }[r] || 365 * 864e5;
+      const tA = S.length ? Math.min(...S.map(x => x.s[0][0])) : Date.now() - span, tB = S.length ? Math.max(...S.map(x => x.s.at(-1)[0])) : Date.now();
+      for (const i of shown) if (!S.some(x => x.i === i) && names[i].h) { S.push({ i, s: [[tA, names[i].prob], [tB, names[i].prob]], flat: 1 }); quiet.push(names[i].name); } }
     // Where each line began in this range: the hero's change is measured from there.
     from = {}; fromT = S.length ? Math.min(...S.map(x => x.s[0][0])) : 0; for (const x of S) from[x.i] = x.s[0][1];
     // Later than the reading: the legend and table take the chart's last prices.
@@ -872,6 +884,7 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
       const x = binary(c) ? S[0] : S.find(z => names[z.i].name === b.who); if (!x) return null;
       return { i: x.i, t: b.at * 1000, p: at(x.s, b.at * 1000)[1], r: Math.max(3.5, Math.min(el.clientWidth / 45, Math.sqrt(b.cash) / 8)), title: `${money(b.cash)} ${b.for ? "on" : "against"} ${b.who} at ${pc(b.chance)}, ${when(b.at * 1000)} IST` }; }).filter(Boolean);
     ro = chart(el, c, S, { bubbles, col, name: x => (binary(c) ? "Yes" : codeOf(c, names[x.i], el.clientWidth < 600 ? 11 : 15)), empty: data ? "No trades in this range yet." : `${c.s}'s history can't be reached just now. The prices above are current.`, onScrub: scrub });
+    const qn = $("#dqt"); if (qn) { qn.hidden = !quiet.length; qn.textContent = quiet.length ? `No trades for ${quiet.join(" or ")} in this range: the dashed line holds at the last price.` : ""; }
     whyOf(f, [], S.length ? [Math.min(...S.map(x => x.s[0][0])), Math.max(...S.map(x => x.s.at(-1)[0]))] : null);
   };
   // The score and the biggest bets: facts only, never a guess at why.

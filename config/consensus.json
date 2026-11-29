@@ -907,6 +907,8 @@
     "club": "real madrid",
     "top_traded": 4
   },
+  "follow_rivals": ["barcelona"],
+  "$comment_follow_rivals": "Followed to watch, not supported: they never wear the favourites' colour (neel) on a chart.",
   "follow_note": "Barcelona is followed as a rival (a hatewatch), not a team Parth supports.",
   "must_cap": 2,
   "extra_min_share": 0.2,
