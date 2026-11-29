@@ -585,7 +585,7 @@ const sparkAll = () => { if (!D || spFor === D.generated_at) return; spFor = D.g
 // A match's state, as the exchange reports it.
 // Cricket (ESPN's score panel): "NZ 356 · IND 160/7 (59.1 ov)", the session and where the match stands.
 const cricLine = L => `${L.home.code} ${L.home.runs || "–"} · ${L.away.code} ${L.away.runs || "–"}${(L.home.bat ? L.home : L.away).overs ? ` (${(L.home.bat ? L.home : L.away).overs} ov)` : ""}`;
-const matchState = L => L.cricket ? (L.ended ? "Result" : L.live ? `Live${L.period ? ` · ${L.period}` : ""}` : "Not started") : L.ended ? "Full time" : L.live ? (/^HT$/i.test(L.period) ? "Half time" : `Live${L.minute ? ` · ${L.minute}′` : L.period ? ` · ${L.period}${L.clock ? ` ${L.clock}` : ""}` : ""}`)
+const matchState = L => L.cricket ? (L.ended ? "Result" : L.live ? `Live${L.period ? ` · ${L.period}` : ""}` : L.paused ? `${L.paused}${L.period ? ` · ${L.period}` : ""}` : "Not started") : L.ended ? "Full time" : L.live ? (/^HT$/i.test(L.period) ? "Half time" : `Live${L.minute ? ` · ${L.minute}′` : L.period ? ` · ${L.period}${L.clock ? ` ${L.clock}` : ""}` : ""}`)
   : L.start && Date.parse(L.start) > Date.now() ? `Kicks off ${ist(L.start)} IST` : "Score";
 // Live scores on the rows: only for matches between kick-off and four hours after (a Test, five days), asked each minute while shown (one
 // small cached request per match; the exchanges are never asked more than once a minute however many people look).
@@ -599,10 +599,10 @@ function liveScores() {
   for (const el of els) { const c = BY[el.dataset.live]; if (!c || !/^https:\/\/(polymarket\.com\/event|kalshi\.com\/markets)\//.test(c.u)) continue;
     const u = `/api/market?only=score&u=${encodeURIComponent(c.u)}&m=${bucket}`;
     if (!SCORES.has(u)) SCORES.set(u, fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null));
-    SCORES.get(u).then(f => { const L = f?.live; if (L?.cricket) { if (L.live || L.ended) el.innerHTML = `<span class="lv${L.live ? " on" : ""}">${L.live ? "Live" : "Result"}</span> <span class="n">${esc(cricLine(L))}</span> · ${esc(binary(c) ? "yes" : c.o[0].name)}`; return; }
+    SCORES.get(u).then(f => { const L = f?.live; if (L?.cricket) { if (L.live || L.ended || L.paused) el.innerHTML = `${esc(binary(c) ? "Yes" : c.o[0].name)} · <span class="lv${L.live ? " on" : ""}">${esc(L.live ? "Live" : L.paused || "Result")}</span> <span class="n">${esc(cricLine(L))}</span>`; return; }
       if (!L || !L.score) return; const [h, a] = L.score.split("-");
       // The score, then whose chance the big number is.
-      el.innerHTML = `<span class="lv${L.live && !L.ended ? " on" : ""}">${esc(matchState(L))}</span> <span class="n">${esc(h)}–${esc(a)}</span> · ${esc(binary(c) ? "yes" : c.o[0].name)}`; }); }
+      el.innerHTML = `${esc(binary(c) ? "Yes" : c.o[0].name)} · <span class="lv${L.live && !L.ended ? " on" : ""}">${esc(matchState(L))}</span> <span class="n">${esc(h)}–${esc(a)}</span>`; }); }
 }
 setInterval(() => { if (!document.hidden && D) liveScores(); }, 6e4);
 
