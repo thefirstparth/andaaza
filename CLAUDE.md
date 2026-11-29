@@ -291,6 +291,12 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
   (TIME, Rockstar, Rotten Tomatoes, NBC), ahead of the leader's; a film's studio still comes first. The reading carries
   it as `tm`. Checked logos-apps for the missing studios (Universal, Lionsgate, A24), the Fed, the Oscars, the Grammys,
   IPL and Indian brands: not there.
+- **Icons for what a question is about** (Parth, 29 Nov 2026: Miscellaneous's one icon fitted nothing; "could we not
+  find an alien icon anywhere?"): config `title_icons`, first matching pattern wins, for tiles with no logo, flag or
+  crest: alien, game (GTA, Game Awards), ship (Suez, Hormuz, straits, blockades), oil, war, rocket, bank (Fed, rates),
+  receipt (tariffs), crown (leaders, presidents), trophy (awards, champions), music, ticket (box office), tv, math,
+  chart. Reicon where it has the shape, else Tabler (both MIT; Reicon's ship is solid, so Tabler's), vendored by
+  `npm run icons`; the reading carries it as `ik`; the tile keeps its subject's tint.
 - **Every tile has colour** (Parth, 29 Nov 2026): a market with no logo shows its subject's icon on a light tint of
   the subject's colour (`SUBJ_C` in index.html: F1 red, football green, AI blue, money gold, film purple…); brand tiles
   stay solid, so a tint always means a subject, never a company. Film markets show their **studio** (config

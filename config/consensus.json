@@ -876,6 +876,24 @@
     "FC Barcelona": "#a50044",
     "Barcelona": "#a50044"
   },
+  "title_icons": {
+    "$comment": "A market with no logo, flag or crest shows an icon for what its question is about, instead of its subject's (Parth, 29 Nov 2026: Miscellaneous's one icon fitted nothing; 'could we not find an alien icon?'). The first pattern that matches the title wins; the icon keeps the subject's colour. Icons from Reicon and Tabler (both MIT), copied into the page by npm run icons. Add a pattern to cover more.",
+    "alien": "alien|\\bufo\\b|\\buap\\b|extraterrestrial",
+    "game": "\\bgta\\b|video game|game of the year|game awards|nintendo|playstation|xbox|\\bsteam\\b",
+    "ship": "suez|bab el-mandeb|strait|canal|shipping|tanker|blockade",
+    "oil": "crude|\\boil\\b|brent|opec",
+    "war": "invade|invasion|military|clash|\\bwar\\b|missile|airstrike|strikes? on",
+    "rocket": "spacex|starship|\\bnasa\\b|\\bmoon\\b|\\bmars\\b|rocket|launch(es)? to",
+    "bank": "\\bfed\\b|interest rate|rate (hike|cut)|central bank|\\brbi\\b|\\becb\\b",
+    "receipt": "tariff|\\btax|\\bduty|duties",
+    "crown": "leader|out of power|prime minister|president|chancellor|cabinet|administration|regime|\\bking\\b|\\bpope\\b",
+    "trophy": "oscar|academy award|best picture|grammy|emmy|golden globe|award|ballon d'or|of the year|champion",
+    "music": "spotify|\\bsong\\b|album|artist|billboard|eurovision",
+    "ticket": "box office|opening weekend|grossing",
+    "tv": "\\bthe voice\\b|season \\d|series|\\bshow\\b|episode",
+    "math": "\\bmath|millennium prize|riemann|theorem|conjecture",
+    "chart": "bubble|market cap|largest company|stock|index|sensex|nifty|s&p"
+  },
   "title_marks": {
     "$comment": "A market whose title names one of these gets its mark on the tile, ahead of the leader's (Parth, 29 Nov 2026: from logos-apps, github.com/ln-dev7/logos-apps, vendored by npm run icons). A film's studio, when known, comes first.",
     "time": "time'?s? person of the year",
