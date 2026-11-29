@@ -697,7 +697,13 @@ addEventListener("keydown", e => {
 // A short name for a line's end: the last real word of a long name ("Real Madrid CF" is "Madrid").
 // A short name for a line's end: a club or person by its last real word ("Real Madrid CF" is "Madrid", "Kimi Antonelli"
 // is "Antonelli"); anything else ("25 bps increase") cut to fit, never to a misleading last word.
-const shortName = (n, max = 13) => { n = String(n); if (n.length <= max) return n; const w = n.split(" ").filter(x => !/^(FC|CF|AFC|SC|CD|de|del|la)$/i.test(x));
+// A date option ("Before Jan 20, 2029") is never cut mid-date: in full where it fits, else month and year ("Before
+// Jan '29"; Parth, 29 Nov 2026: "Before Jan 20,…" was unreadable).
+const DATE_OPT = /^(before|by|after|in)\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/i;
+const shortName = (n, max = 13) => { n = String(n); const dm = DATE_OPT.exec(n);
+  if (dm) return n.length <= max + 6 ? n : `${dm[1][0].toUpperCase()}${dm[1].slice(1).toLowerCase()} ${dm[2]} '${dm[4].slice(2)}`;
+  const dn = /^(before|by|after|in)\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})$/i.exec(n); if (dn && n.length > max) return `${dn[1][0].toUpperCase()}${dn[1].slice(1).toLowerCase()} ${dn[2]} ${dn[3]}`;
+  if (n.length <= max) return n; const w = n.split(" ").filter(x => !/^(FC|CF|AFC|SC|CD|de|del|la)$/i.test(x));
   if (w.length > 1 && w.every(x => /^[A-ZÀ-Ý]/.test(x)) && w.at(-1).length <= max) return w.at(-1); return n.slice(0, max - 1).trimEnd() + "…"; };
 // A team's short code where the exchange gives one (Kalshi's ticker ends in it: KXIPL-27-RCB is "RCB", like Kalshi's own
 // chart). Only for teams in team sports, never people (their codes are cryptic: "VWEMBANYAMA1", "DACU").
@@ -709,7 +715,9 @@ const hr = t => new Date(t).toLocaleTimeString("en-US", { ...TZ, hour: "numeric"
 const atTime = (t, span) => (span <= 6.5 * 36e5 ? `${ist(t)} IST` : span <= 8 * 864e5 ? `${day(t)}, ${hr(t)} IST` : day(t, true));
 // When the market closes (Parth, 29 Nov 2026: "this is important information… when the decision will be taken"): said
 // under the title, with the weekday and time, and how far off it is.
-const closes = c => { const t = Date.parse(c.e || ""); if (!t || c.match) return ""; const dd = (t - Date.now()) / 864e5;
+// Not for a question whose options are dates ("Before Jan 20, 2029", "By December 31"): each option has its own date,
+// and the market's own close is only the nearest one's.
+const closes = c => { const t = Date.parse(c.e || ""); if (!t || c.match || c.o.filter(o => /^(before|by|after)\b/i.test(o.name)).length >= 2) return ""; const dd = (t - Date.now()) / 864e5;
   // Kalshi gives a real closing time; Polymarket's is a nominal end of a US day (23:59 New York), so it gets the date
   // only, as it reads in the US ("Wed 9 Dec, US time"), never a made-up "10:29 IST".
   const us = c.s !== "Kalshi", Z = us ? { timeZone: "America/New_York" } : TZ, wd = new Date(t).toLocaleDateString("en-GB", { ...Z, weekday: "short" }),
