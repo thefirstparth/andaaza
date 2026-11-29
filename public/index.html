@@ -95,10 +95,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .q small .n{font-family:var(--num);font-weight:700}
 .lv{font:700 10px/1.6 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border-radius:999px;background:var(--sunk);color:var(--ink2)}
 .lv.on{background:#d92d20;color:#fff}
-.v{text-align:right;display:grid;justify-items:end;gap:3px}
+.v{display:grid;grid-template-columns:auto 38px;align-items:baseline;gap:6px;text-align:right}
 .v b{font:700 18px var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.chg{font:700 11.5px var(--num);padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--muted);white-space:nowrap}
-.chg.up{background:var(--upbg);color:var(--up)}.chg.dn{background:var(--downbg);color:var(--down)}
+.chg{display:inline-flex;align-items:center;gap:1px;font:700 12.5px var(--num);white-space:nowrap;justify-self:start;color:var(--muted)}
+.chg.up{color:var(--up)}.chg.dn{color:var(--down)}
+.arw{width:.85em;height:.85em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .star{color:#d98a04}
 .empty{padding:16px;color:var(--muted);margin:0}
 /* A phone keeps the leader (or a match's time) on the small line; the runner-up and the money wait for a wider screen. */
@@ -120,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .rr .rq>span{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
 .rr .rq small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rr>b{text-align:right;font:700 14px var(--num)}
-.rr>b small{display:block;font-size:11px;font-weight:600}
+.rr>b small{display:flex;justify-content:flex-end;align-items:center;gap:1px;font-size:11.5px;font-weight:700}
 
 /* ---- tiles: a market's picture. Brand logos white on the brand's colour, like app icons; a flag fills its tile;
    crests and anything without a colour sit on a light tile; with no mark at all, the subject's own icon. ---- */
@@ -151,8 +152,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .spark{display:block;justify-self:end;overflow:visible}
 .spark .sl{stroke:var(--lc,var(--ink2));stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .spark .sd{fill:var(--lc,var(--ink2))}
-.spark .sa{fill:var(--lc,var(--ink2));opacity:.1;stroke:none}
-.sk.c1{--lc:var(--c1)}.sk.c2{--lc:var(--c2)}.sk.c3{--lc:var(--c3)}.sk.c4{--lc:var(--c4)}
+.sk.up{--lc:var(--up)}.sk.dn{--lc:var(--down)}
 /* Little lines stay in ink: on a market page each contender has its own colour, and green/red is kept for the
    "today" numbers, so no colour ever means two things. */
 .spark.none line{stroke:var(--muted);stroke-dasharray:2 3;opacity:.4}
@@ -510,7 +510,10 @@ const moved = c => { const nl = newLead(c); if (nl) return `<span class="mv up">
   const { d, was, w } = shift(c); return d != null && Math.abs(d) >= 1 ? `<span class="mv ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${pts(d)} ${w} · was ${pc(was)}</span>` : ""; };
 // Whose chance a market's big number is: its leader, or "yes" for a yes/no question.
 const whose = c => (binary(c) ? "Yes" : c.o[0].name);
-const chg = d => (d == null || Math.round(d) === 0 ? `<span class="chg">0</span>` : `<span class="chg ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${Math.abs(Math.round(d))}</span>`);
+// A change, the way Polymarket writes it (Parth, 29 Nov 2026): an arrow and the points, in green or red, right after the
+// number ("79% ↗8"); points, never "%", so 8 can't be read as 8% growth; nothing at all when it hasn't moved.
+const ARW = up => `<svg class="arw" viewBox="0 0 12 12" aria-hidden="true"><path d="${up ? "M3 9L9 3M4.5 3H9v4.5" : "M3 3l6 6M9 4.5V9H4.5"}"/></svg>`;
+const chg = d => { const n = d == null ? 0 : Math.round(d); return n ? `<span class="chg ${n > 0 ? "up" : "dn"}" aria-label="${n > 0 ? "up" : "down"} ${Math.abs(n)} points">${ARW(n > 0)}${Math.abs(n)}</span>` : `<span class="chg"></span>`; };
 // "Added 3 days ago" from when Andaaza first showed the market (lib/added.js), "New" for the first 48 hours. An unknown
 // date shows nothing. Hover: when it first showed here, and when the exchange listed it.
 const addedAt = c => { const a = Date.parse(c.ad || ""); return !a || String(c.ad).startsWith("2000") || a > Date.now() + 6e4 ? 0 : a; };
@@ -558,13 +561,11 @@ function sparkSVG(pts, w, h) {
   const t0 = pts[0][0], t1 = pts.at(-1)[0], ps = pts.map(p => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi - lo < 20) { const c = (hi + lo) / 2; lo = Math.max(0, Math.min(80, c - 10)); hi = lo + 20; }
   const X = t => ((t - t0) / (t1 - t0 || 1)) * (w - 4) + 2, Y = p => h - 2 - ((p - lo) / (hi - lo)) * (h - 4);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="sa" d="${d}L${X(t1).toFixed(1)} ${h}L${X(t0).toFixed(1)} ${h}Z"/><path class="sl" d="${d}"/><circle class="sd" r="2" cx="${X(t1).toFixed(1)}" cy="${Y(ps.at(-1)).toFixed(1)}"/></svg>`;
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path class="sl" d="${d}"/><circle class="sd" r="2" cx="${X(t1).toFixed(1)}" cy="${Y(ps.at(-1)).toFixed(1)}"/></svg>`;
 }
 const withNow = (pts, c, o) => (pts && pts.length ? [...pts.filter(p => p[0] * 1000 < Date.parse(D.generated_at)).map(p => [p[0] * 1000, p[1]]), [Date.parse(D.generated_at), o.prob]] : null);
-// A row's line is drawn in the colour its contender has on the market's own chart (as Polymarket and Kalshi colour a
-// line by whose it is, never by up or down): the leader is blue; in a match, home blue, draw orange, away teal.
-const lineIdx = (c, o) => { if (!c.match) return 0; const sides = String(tidy(c.t)).split(/ v | vs\.? /); return /^draw/i.test(o.name) ? 1 : sides[0] && o.name === sides[0] ? 0 : 2; };
-const spark = (c, w, h, o = c.o[0]) => `<span class="sk c${lineIdx(c, o) + 1}" data-sk="${esc(o.h || "")}" data-u="${esc(c.id)}" data-o="${esc(o.name)}" data-w="${w}" data-h="${h}">${sparkSVG(SP.has(o.h) ? withNow(SP.get(o.h), c, o) : null, w, h)}</span>`;
+const sparkDir = c => { const n = Math.round(today(c) ?? 0); return n > 0 ? " up" : n < 0 ? " dn" : ""; };
+const spark = (c, w, h, o = c.o[0]) => `<span class="sk${sparkDir(c)}" data-sk="${esc(o.h || "")}" data-u="${esc(c.id)}" data-o="${esc(o.name)}" data-w="${w}" data-h="${h}">${sparkSVG(SP.has(o.h) ? withNow(SP.get(o.h), c, o) : null, w, h)}</span>`;
 function fillSparks() { $$(".sk[data-sk]").forEach(el => { const k = el.dataset.sk, c = BY[el.dataset.u]; if (!k || !SP.has(k) || !c) return; const o = c.o.find(x => x.name === el.dataset.o) || c.o[0];
   el.innerHTML = sparkSVG(withNow(SP.get(k), c, o), +el.dataset.w, +el.dataset.h); el.removeAttribute("data-sk"); }); }
 async function loadSparks(keys) {
@@ -612,7 +613,7 @@ function row(c) {
 // One column always (Parth, 29 Nov 2026: two columns cut every detail line short; "do not do this").
 const grp = list => `<div class="grp">${list.length ? list.map(row).join("") : `<p class="empty">Nothing here today.</p>`}</div>`;
 const rr = (c, i, kind) => { const { d, w } = shift(c), dd = kind === "v" ? null : d;
-  return `<a class="rr" href="#m-${c.id}"><i>${i + 1}</i><span class="rq"><span>${esc(tidy(c.t))}</span><small>${esc(whose(c))}</small></span><b>${pc(c.o[0].prob)}<small class="${kind === "v" ? "fl" : dd > 0 ? "up" : "dn"}">${kind === "v" ? cash(c, c.v) : `${dd > 0 ? "▲" : "▼"} ${Math.abs(Math.round(dd))}${w === "in a day" ? "" : ` ${w}`}`}</small></b></a>`; };
+  return `<a class="rr" href="#m-${c.id}"><i>${i + 1}</i><span class="rq"><span>${esc(tidy(c.t))}</span><small>${esc(whose(c))}</small></span><b>${pc(c.o[0].prob)}<small class="${kind === "v" ? "fl" : dd > 0 ? "up" : "dn"}">${kind === "v" ? cash(c, c.v) : `${ARW(dd > 0)}${Math.abs(Math.round(dd))}${w === "in a day" ? "" : ` ${w}`}`}</small></b></a>`; };
 
 // ---- navigation: categories across the top (Trending, Moving, New, Most traded | the areas | Matches, Following),
 // an area's subjects as chips. Every page has an address (#moving, #sport, #sport/football, #m-<market>); the old
@@ -788,7 +789,7 @@ function openMarket(id) {
   const shown = names.map((o, i) => i).sort((a, b) => names[b].prob - names[a].prob).slice(0, 2);
   const tr = (o, i) => `<div class="dt-or${i >= 8 ? " dt-more" : ""}"><span class="dt-on"><i class="sw${shown.includes(i) ? ` c${i + 1}` : ""}"></i><span>${named(o.name)}</span></span><span data-tc="${i}">${chg(o.p != null ? o.prob - o.p : null)}</span><b class="dt-op" data-tp="${i}">${pc(o.prob)}</b></div>`;
   // A match in play (or about to start) opens on six hours, minute by minute; anything else on the week its row shows.
-  const kick = Date.parse(c.st || ""), inPlay = kick && Date.now() > kick - 3 * 36e5 && Date.now() < kick + playH(c) * 36e5, r0 = inPlay ? "6H" : "1W";
+  const kick = Date.parse(c.st || ""), inPlay = kick && Date.now() > kick - 3 * 36e5 && Date.now() < kick + playH(c) * 36e5, r0 = inPlay ? "6H" : "1D";
   const facts = () => [`${cash(c, c.v)} today`, c.V ? `${cash(c, c.V)} traded in all` : "", c.match ? ends(c) : ""].filter(Boolean).join(" · ");
   // The right column is never empty (Parth, 29 Nov 2026): more in this subject, then Trending to make about eight, then
   // Moving now; each market once, never this one.
@@ -823,7 +824,7 @@ ${binary(c) ? "" : `<div class="dt-tbl"><div class="dt-th"><span>${c.L ? "Range"
   const hero = (vals, t, span) => { const el = $("#dhero"); if (!el) return; const lead = [...vals].sort((a, b) => b.p - a.p)[0], o = names[lead.i], known = fromT > 0, was = t ? null : known ? from[lead.i] : dayAgo(o), d = was != null ? lead.p - was : null;
     // A market younger than the range says since when ("since 26 Nov"), never "in 7 days" for three.
     const full = { "1H": 36e5, "6H": 6 * 36e5, "1D": 864e5, "1W": 7 * 864e5, "1M": 30 * 864e5 }[range], win = !known ? "in 24 h" : full && Date.now() - fromT > full * 0.85 ? WINDOW[range] : `since ${full && full < 2 * 864e5 ? ist(fromT) + " IST" : day(fromT, true)}`;
-    el.innerHTML = `<span class="big ${binary(c) ? "" : `t${lead.i + 1}`}">${pc(lead.p)}</span><span class="who">${binary(c) ? "chance of yes" : named(o.name)}</span>${d != null ? `<span class="dch ${Math.round(d) > 0 ? "up" : Math.round(d) < 0 ? "dn" : "fl"}">${Math.round(d) === 0 ? "No change" : `${d > 0 ? "▲" : "▼"} ${pts(d)}`} ${win}</span>` : ""}<span class="at">${t ? `As it stood at ${atTime(t, span)}` : `Now${asOf ? ` (${asOf.replace(/^ · /, "")})` : ""}`}</span>`; };
+    el.innerHTML = `<span class="big ${binary(c) ? "" : `t${lead.i + 1}`}">${pc(lead.p)}</span><span class="who">${binary(c) ? "chance of yes" : named(o.name)}</span>${d != null ? `<span class="dch ${Math.round(d) > 0 ? "up" : Math.round(d) < 0 ? "dn" : "fl"}">${Math.round(d) === 0 ? "No change" : `${ARW(d > 0)} ${pts(d)}`} ${win}</span>` : ""}<span class="at">${t ? `As it stood at ${atTime(t, span)}` : `Now${asOf ? ` (${asOf.replace(/^ · /, "")})` : ""}`}</span>`; };
   // The prices shown: the reading's, until the chart brings a later trade; then the legend and the table follow the
   // chart's last point, so the numbers and the lines always agree.
   const now = names.map(o => ({ p: o.prob, t: 0 }));

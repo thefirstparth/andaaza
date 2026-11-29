@@ -221,17 +221,17 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
   table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
   legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);
-  little lines on rows are never green/red (green/red is only for "today" numbers). Since 29 Nov 2026 (Parth: "some
-  colouring… for the trend lines… more immersive", based on how Polymarket and Kalshi do it: both colour a line by
-  whose it is, never by up or down; Polymarket's lists have no little lines at all) a row's line is drawn in the colour
-  its contender has on the market's own chart (leader blue; a match's home blue, draw orange, away teal) with a faint
-  wash under it; a little line never stretches
-  a move to fill its box (at least 20 points tall, like the chart); a market opens on 1W, the same week as its row's
-  line. Matches carry their day-ago price on the outcome, so "today" reads `c.p ?? c.o[0].p`.
+  **changes are written Polymarket's way** (Parth, 29 Nov 2026, after comparing with Polymarket's Breaking list): an
+  arrow and the points in green or red right after the number ("79% ↗8"), no pill, nothing when it hasn't moved, points
+  never "%"; **a row's little line covers the last 24 hours** (`SPARK` in lib/history.js), the same window as the
+  change beside it, and is green or red by that same change (grey when flat), so line and number can never disagree;
+  no wash under it (it showed as a grey block on flat lines); a little line never stretches
+  a move to fill its box (at least 20 points tall, like the chart); a market opens on 1D, the same 24 hours as its row's
+  line (it opened on 1W while rows showed a week). Matches carry their day-ago price on the outcome, so "today" reads `c.p ?? c.o[0].p`.
 - **Short ranges and "What moved it"** (Parth, 29 Nov 2026: "a football match is 90 minutes… I can't see how the bets
   change by the minute"; and "why it moved… without LLMs, from Polymarket or Kalshi… on the page that opens, not the
   homepage"): ranges are 1H · 6H · 1D · 1W · 1M · All (1H/6H minute by minute). A match from 3 h before kick-off to 4 h
-  after opens on 6H, refreshes chart, score and bets every minute while open; everything else opens on 1W. The chart
+  after opens on 6H, refreshes chart, score and bets every minute while open; everything else opens on 1D. The chart
   draws to the latest trade (fresher than the reading); when it is later, the legend, table, move line and "today"
   all take the chart's last prices so numbers and lines always agree ("prices to 03:11 IST" in the facts line). A match
   keeps one order (home, draw, away) so each side keeps its colour. Under the chart: the live score card (Polymarket's
