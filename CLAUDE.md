@@ -221,7 +221,11 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - **Colours and lines must agree** (Parth, 28 Nov 2026: Real Madrid was blue on the chart, green in the table, and the
   table's week line didn't match the chart): a contender's colour (blue, orange, teal, purple) is the same in the
   legend, the chart and the table's dot; the table has no little lines of its own (the chart is the one picture);
-  little lines on rows are ink, never green/red (green/red is only for "today" numbers); a little line never stretches
+  little lines on rows are never green/red (green/red is only for "today" numbers). Since 29 Nov 2026 (Parth: "some
+  colouring… for the trend lines… more immersive", based on how Polymarket and Kalshi do it: both colour a line by
+  whose it is, never by up or down; Polymarket's lists have no little lines at all) a row's line is drawn in the colour
+  its contender has on the market's own chart (leader blue; a match's home blue, draw orange, away teal) with a faint
+  wash under it; a little line never stretches
   a move to fill its box (at least 20 points tall, like the chart); a market opens on 1W, the same week as its row's
   line. Matches carry their day-ago price on the outcome, so "today" reads `c.p ?? c.o[0].p`.
 - **Short ranges and "What moved it"** (Parth, 29 Nov 2026: "a football match is 90 minutes… I can't see how the bets
@@ -260,6 +264,13 @@ change; **one theme only**, between light and dark ("not a lot of dark, not a lo
 - **Flags fill their tile** (they are round artwork; drawn 1.42× and centred, so no circle-in-a-square).
 - While dragging across the chart, the names at the lines' ends hide; each line is named once, in a solid pill
   beside its dot (a halo let the line show through as dots).
+- **A market page's right column is never empty** (Parth, 29 Nov 2026): More in <subject> (up to 5), then Trending
+  (to make about 8), then Moving now (5); each market once, never the open one.
+- **Title marks** (config `title_marks`, from logos-apps, github.com/ln-dev7/logos-apps, fetched by `npm run icons`,
+  never by the page): a title that names TIME Person of the Year, GTA, Rotten Tomatoes or The Voice gets that mark
+  (TIME, Rockstar, Rotten Tomatoes, NBC), ahead of the leader's; a film's studio still comes first. The reading carries
+  it as `tm`. Checked logos-apps for the missing studios (Universal, Lionsgate, A24), the Fed, the Oscars, the Grammys,
+  IPL and Indian brands: not there.
 - **Every tile has colour** (Parth, 29 Nov 2026): a market with no logo shows its subject's icon on a light tint of
   the subject's colour (`SUBJ_C` in index.html: F1 red, football green, AI blue, money gold, film purple…); brand tiles
   stay solid, so a tint always means a subject, never a company. Film markets show their **studio** (config

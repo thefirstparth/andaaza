@@ -24,14 +24,28 @@ const ICON_LIST = {
   // From thesvg (MIT package; these marks CC0; github.com/glincker/thesvg): ":mono" draws it in one colour (currentColor).
   // (Paramount's mark there is its 90th-anniversary badge and DreamWorks' is unreadable at tile size: left out.)
   "st:marvel": "thesvg:marvel-studios",
+  // From logos-apps (github.com/ln-dev7/logos-apps; fetched here once, never by the page): marks for what a title names.
+  "tm:time": "logosapps:time", "tm:rockstar": "logosapps:rockstar-games", "tm:rottentomatoes": "logosapps:rotten-tomatoes", "tm:nbc": "logosapps:nbc",
 };
 
 async function build(WANT) {
   const byPrefix = {};
   for (const [k, v] of Object.entries(WANT)) { const [p, n, mode] = v.split(":");
+    if (p === "logosapps") { (byPrefix.logosapps ||= new Map()).set(n, [...(byPrefix.logosapps.get(n) || []), k]); continue; }
     if (p === "thesvg") { (byPrefix.thesvg ||= new Map()).set(`${n}:${mode || ""}`, [...(byPrefix.thesvg.get(`${n}:${mode || ""}`) || []), k]); continue; } (byPrefix[p] ||= new Map()).set(n, [...(byPrefix[p].get(n) || []), k]); }
   const out = {};
   for (const [p, names] of Object.entries(byPrefix)) {
+    if (p === "logosapps") {
+      for (const [n, keys] of names) {
+        const r = await fetch(`https://raw.githubusercontent.com/ln-dev7/logos-apps/master/logos/${n}.svg`); if (!r.ok) { console.error(`missing logosapps:${n}`); continue; }
+        const svg = optimize(await r.text(), { multipass: true, floatPrecision: 1, plugins: ["preset-default", "removeDimensions", "removeTitle"] }).data;
+        let vb = (svg.match(/viewBox="([^"]+)"/) || [])[1]; const wh = svg.match(/width="(\d+)"[^>]*height="(\d+)"/); if (!vb) vb = wh ? `0 0 ${wh[1]} ${wh[2]}` : "0 0 64 64";
+        const fill = (svg.match(/^<svg[^>]*\sfill="([^"]+)"/) || [])[1];
+        const body = svg.replace(/^<svg[^>]*>|<\/svg>$/g, ""), out1 = fill ? `<g fill="${fill}">${body}</g>` : body;
+        for (const k of keys) out[k] = [vb, out1];
+      }
+      continue;
+    }
     // thesvg: each mark's SVG from node_modules (read, never fetched); ":mono" strips its colours for one-colour use.
     if (p === "thesvg") {
       for (const [nm, keys] of names) {
