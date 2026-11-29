@@ -69,6 +69,16 @@ const send = (d, cache) => { const o = withNext(d), ttl = Math.max(1, Math.min(6
 
 export async function GET(req) {
   try {
+    // GET /api/consensus?refresh=1: the background refresh (GitHub's scheduler, .github/workflows/refresh.yml, every 30
+    // minutes; Vercel's free plan allows its own scheduler only once a day; Parth, 29 Nov 2026:
+    // "I always come back to old data"). Takes a reading only if one is due, and waits for it. Optional by design: if
+    // Vercel stops calling it, readings are taken by visits exactly as before. Anyone may call it; it does no more than
+    // a visit does, and at most once a quarter hour.
+    if (req && new URL(req.url).searchParams.get("refresh") === "1") {
+      let best = mem; if (stale(best) && blobConfigured()) { const snap = await readBlob(PATH); if (snap?.generated_at) best = newer(best, snap); }
+      const took = stale(best) ? await rebuild(best || undefined) : null;
+      return Response.json({ refreshed: !!took, generated_at: (took || best)?.generated_at || null }, { headers: { "cache-control": "no-store" } });
+    }
     // GET /api/consensus?view=hidden: the markets the last reading left out and why, for the unlisted page /hidden.
     // Read from what is already saved; it never starts a reading of its own.
     if (req && new URL(req.url).searchParams.get("view") === "hidden") {
